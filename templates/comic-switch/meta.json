@@ -1,0 +1,55 @@
+{
+  "id": "comic-switch",
+  "title": "Comic switch",
+  "summary": "A switch compresses on press, snaps across the track and throws ink marks out of the landing side.",
+  "category": "button",
+  "group": "native",
+  "stack": "CSS + Web Animations API",
+  "libs": [],
+  "useFor": [
+    "playful toggles",
+    "sound or game settings",
+    "comic interfaces"
+  ],
+  "tags": [
+    "toggle",
+    "switch",
+    "squash",
+    "smear",
+    "anime",
+    "manga",
+    "impact",
+    "开关",
+    "漫画",
+    "冲击线"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Sakuga VFX by @crtvTeknologist",
+    "url": "https://github.com/finktheartist/sakuga-vfx",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "settle": 650,
+    "click": true,
+    "after": 165,
+    "sequence": [
+      {
+        "at": 0.37,
+        "click": "input"
+      },
+      {
+        "at": 1.56,
+        "click": "input"
+      },
+      {
+        "at": 2.6,
+        "click": "input"
+      },
+      {
+        "at": 3.72,
+        "click": "input"
+      }
+    ]
+  }
+}

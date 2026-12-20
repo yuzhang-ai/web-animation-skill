@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  Template: ascii-knot
+  Stack: Canvas 2D + depth buffer
+  Inspiration: Andreas Gysin, https://x.com/andreasgysin/status/2124343681201152078. Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASCII knot</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #09131a; --ink: #ccf4ff; --dim: #89acbd; --line: #28434c; }
+  .light { --bg: #f4efe3; --ink: #14395a; --dim: #475f74; --line: #bac6ca; }
+  main { height: 100svh; min-height: 255px; display: grid; grid-template-rows: 1fr auto; padding: 0 0 clamp(10px, 4vh, 34px); }
+  canvas { width: 100%; height: 100%; min-height: 0; align-self: stretch; touch-action: pan-y; }
+  .bar { display: flex; gap: 6px; justify-content: center; align-items: center; }
+  button { font: 14px/1.2 ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 8px;
+    background: transparent; color: var(--dim); min-height: 42px; padding: 0 14px; }
+  button:hover { color: var(--ink); border-color: var(--dim); }
+  button[aria-pressed=true] { background: var(--ink); color: var(--bg); outline-color: var(--ink); }
+  #pause { margin-left: 12px; min-width: 7ch; }
+  @media (max-width: 375px) { button { font-size: 13px; padding: 0 9px; } #pause { margin-left: 4px; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas role="img" aria-label="A trefoil knot rendered in shaded ASCII characters"></canvas>
+  <div class="bar" role="group" aria-label="Knot and playback">
+    <button type="button" aria-pressed="true">Trefoil</button>
+    <button type="button" aria-pressed="false">Cinquefoil</button>
+    <button type="button" id="pause">Pause</button>
+  </div>
+  <noscript>Enable JavaScript to render the 3D knot as characters.</noscript>
+</main>
+<script>
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const pause = document.querySelector("#pause");
+const choices = [...document.querySelectorAll("[aria-pressed]")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const light = document.documentElement.classList.contains("light");
+const glyphs = ".:;+xv*oaO8#%@";
+const { cos, sin, PI } = Math;
+const segments = 340;
+let cols = 0, rows = 0, cell = 0, depth, shades, points;
+let angle = -.22, tilt = .28, target = .28, turn = 0, targetTurn = 0, loops = 3;
+let visible = false, playing = !reduce.matches, frame = 0, last = 0;
+
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio);
+  cell = Math.max(5.2, Math.min(w, h) / 92);
+  cols = Math.ceil(w / cell);
+  rows = Math.ceil(h / cell);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = "bold " + cell * 1.32 + "px Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  depth = new Float32Array(cols * rows);
+  shades = new Uint8Array(cols * rows);
+  paint();
+}
+
+function curve() {
+  points = Array.from({ length: segments }, (_, i) => {
+    const a = i / segments * PI * 2;
+    const r = 1.98 + .91 * cos(loops * a);
+    return [r * sin(2 * a), -r * cos(2 * a), .98 * sin(loops * a)];
+  });
+  canvas.setAttribute("aria-label", (loops === 3 ? "Trefoil" : "Cinquefoil") + " knot in shaded ASCII characters");
+}
+
+// Sweep a tube along a torus knot. Each cell keeps the nearest surface sample,
+// so a strand can pass in front of another without changing the draw order.
+function paint() {
+  if (!cols) return;
+  const scale = Math.min(cols, rows) / 7.35;
+  const radius = scale * (loops === 3 ? .65 : .46);
+  const ax = tilt, ay = angle + turn;
+  const sx = sin(ax), cx = cos(ax), sy = sin(ay), cy = cos(ay);
+  depth.fill(-Infinity);
+  shades.fill(0);
+  for (const [x, y, z] of points) {
+    const ry = y * cx - z * sx, rz = y * sx + z * cx;
+    const X = (cols - 1) / 2 + scale * (x * cy - rz * sy);
+    const Y = (rows - 1) / 2 + scale * ry;
+    const Z = scale * (x * sy + rz * cy);
+    for (let j = Math.max(0, Math.ceil(Y - radius)); j <= Math.min(rows - 1, Y + radius); j++) {
+      const ny = (j - Y) / radius;
+      for (let i = Math.max(0, Math.ceil(X - radius)); i <= Math.min(cols - 1, X + radius); i++) {
+        const nx = (i - X) / radius, z2 = 1 - nx * nx - ny * ny;
+        if (z2 <= 0) continue;
+        const nz = Math.sqrt(z2), index = j * cols + i, front = Z + radius * nz;
+        if (front <= depth[index]) continue;
+        depth[index] = front;
+        const key = Math.max(0, -.48 * nx - .72 * ny + .50 * nz);
+        const rim = (1 - nz) ** 2;
+        const tone = .18 + .65 * key + .38 * rim + .045 * front / scale + .15 * key ** 10;
+        shades[index] = Math.max(1, Math.min(glyphs.length, Math.round(tone * glyphs.length)));
+      }
+    }
+  }
+  ctx.clearRect(0, 0, cols * cell, rows * cell);
+  const palette = light ? ["#98a7ac", "#688594", "#265679", "#0a3566", "#082043"]
+                        : ["#255476", "#2784ac", "#3fceed", "#7ce9ea", "#f1ffdf"];
+  for (let n = 0; n < shades.length; n++) {
+    if (!shades[n]) continue;
+    const shade = shades[n] - 1;
+    ctx.fillStyle = palette[Math.floor(shade * palette.length / glyphs.length)];
+    ctx.fillText(glyphs[shade], (n % cols + .5) * cell, (Math.floor(n / cols) + .52) * cell);
+  }
+}
+
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  if (dt >= 1 / 32) {
+    last = now;
+    angle += .52 * dt;
+    tilt += (target - tilt) * (1 - Math.exp(-dt * 8));
+    turn += (targetTurn - turn) * (1 - Math.exp(-dt * 8));
+    paint();
+  }
+  frame = requestAnimationFrame(tick);
+}
+function sync() {
+  pause.textContent = playing ? "Pause" : "Play";
+  cancelAnimationFrame(frame);
+  if (visible && playing && !document.hidden) {
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+}
+canvas.addEventListener("pointermove", e => {
+  if (!playing) return;
+  target = .28 + (e.offsetY / canvas.clientHeight - .5) * 1.6;
+  targetTurn = (e.offsetX / canvas.clientWidth - .5) * 1.55;
+});
+canvas.addEventListener("pointerleave", () => { target = .28; targetTurn = 0; });
+pause.addEventListener("click", () => { playing = !playing; sync(); });
+choices.forEach((button, index) => button.addEventListener("click", () => {
+  loops = index ? 5 : 3;
+  choices.forEach(b => b.setAttribute("aria-pressed", String(button === b)));
+  curve();
+  paint();
+}));
+const size = new ResizeObserver(resize);
+const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
+function mount() { size.observe(canvas); view.observe(canvas); sync(); }
+curve();
+mount();
+reduce.addEventListener("change", () => { playing = !reduce.matches; sync(); });
+document.addEventListener("visibilitychange", sync);
+addEventListener("pagehide", () => { cancelAnimationFrame(frame); size.disconnect(); view.disconnect(); });
+addEventListener("pageshow", e => { if (e.persisted) mount(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<!--
+  Template: swatch-fan
+  Stack: Anime.js v4 + CSS transforms
+  Original for web-animation-skill. MIT.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hinged swatch fan</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #191c1c; --muted: #adb1ac; --paper: #f8f4e8; }
+  .light { --bg: #e7e5dc; --muted: #58574f; }
+  body { min-height: 100svh; display: grid; place-items: center; }
+  main { width: min(94vw, 108svh, 910px); container-type: inline-size; margin: 16px 0; }
+  .fan { position: relative; width: 100%; height: 61cqw; isolation: isolate; }
+  .swatch { position: absolute; left: 42%; bottom: 2%; width: 16%; height: 49cqw; transform-origin: 50% 86%;
+    border-radius: 1.35cqw; overflow: hidden; background: linear-gradient(to bottom, var(--paint) 0 68%, var(--paper) 68%);
+    box-shadow: inset 0 0 0 1px #0001, 0 1.3cqw 2.8cqw -.45cqw #0905134d, -.36cqw .36cqw .44cqw #231f1a17; }
+  button { border: 0; padding: 0; touch-action: manipulation; }
+  .swatch button { position: absolute; top: 0; left: 0; width: 100%; height: 36%; display: grid; align-items: start;
+    justify-content: center; padding-top: 2.8cqw; background: transparent; }
+  .swatch button::before { content: ""; width: 1.4cqw; aspect-ratio: 1; border-radius: 50%; background: transparent; }
+  .swatch button[aria-pressed="true"]::before { background: var(--paper); box-shadow: 0 0 0 1px #2225; }
+  .swatch button:focus-visible { outline: 3px solid #121213; outline-offset: -6px; box-shadow: inset 0 0 0 4px white; }
+  .swatch span { position: absolute; top: 69.5%; right: 10%; color: #362f2b; font: bold 2.2cqw/1.15 monospace; }
+  .pin { position: absolute; width: 4.1cqw; aspect-ratio: 1; border-radius: 50%; bottom: calc(2% + 4.81cqw); left: 47.95%;
+    background: radial-gradient(circle at 36% 28%, white, #d9d2be 41%, #7e7565 84%); box-shadow: 0 .5cqw .6cqw #17100555, 0 0 0 .14cqw #524c40; }
+  header, .tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { margin: 0 5cqw; border-bottom: 1px solid var(--line); padding-bottom: 2.3cqw; }
+  h1 { font-size: clamp(21px, 4.5cqw, 46px); font-weight: 600; letter-spacing: -.05em; margin: 0; }
+  output { display: flex; align-items: center; gap: 1.3cqw; font: 500 clamp(16px, 3.3cqw, 34px)/1.2 monospace; user-select: all; }
+  output::before { content: ""; background: var(--chosen); width: 1em; height: 1em; border-radius: 50%; box-shadow: inset 0 0 0 1px #7775; }
+  .tools { justify-content: center; margin-top: clamp(18px, 4cqw, 36px); }
+  .tools button { border: 1px solid var(--muted); border-radius: 5em; padding: 0 1.3em; min-height: max(44px, 6.3cqw); background: transparent; font-size: clamp(14px, 2.4cqw, 21px); }
+  .tools button:hover { border-color: var(--ink); background: #8881; }
+  #next { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  #next:focus-visible { outline-color: var(--ink); }
+  @media (max-width: 510px) { header { margin-bottom: 9cqw; padding-bottom: 5cqw; } .tools { margin-top: 10cqw; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Orchard</h1><output aria-label="Selected colour"></output></header>
+  <div class="fan" id="fan" role="group" aria-label="Choose a colour">
+    <div class="pin" aria-hidden="true"></div>
+  </div>
+  <div class="tools">
+    <button id="fold" aria-controls="fan" aria-expanded="true">Fold</button>
+    <button id="next">Next palette</button>
+  </div>
+</main>
+<script type="module">
+const palettes = [
+  ["Orchard", "#54264D", "#A52E52", "#EF4356", "#FF743D", "#FFAE2A", "#ACCA54", "#266D59"],
+  ["Lagoon", "#241B56", "#3A36A6", "#4C68F3", "#519FF1", "#28BEC3", "#69DEBE", "#C8EDB6"],
+  ["Clay", "#4E3024", "#863D27", "#BF644C", "#D99877", "#EBC199", "#CFB695", "#8C8462"]
+];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const fan = document.querySelector("#fan");
+const fold = document.querySelector("#fold");
+const output = document.querySelector("output");
+let palette = 0, selected = 3, open = true, anime, motion;
+const cards = Array.from({ length: palettes[0].length - 1 }, (_, i) => {
+  const card = document.createElement("div");
+  card.className = "swatch";
+  const button = document.createElement("button");
+  button.addEventListener("click", () => {
+    selected = i;
+    paint();
+    arrange(false);
+  });
+  const code = document.createElement("span");
+  code.textContent = "0" + (i + 1);
+  card.append(button, code);
+  fan.insertBefore(card, fan.lastElementChild);
+  return { card, button };
+});
+const state = cards.map(() => ({ angle: 0, lift: 0 }));
+
+function paint() {
+  const [name, ...colors] = palettes[palette];
+  document.querySelector("h1").textContent = name;
+  output.textContent = colors[selected];
+  output.style.setProperty("--chosen", colors[selected]);
+  cards.forEach(({ card, button }, i) => {
+    card.style.setProperty("--paint", colors[i]);
+    button.setAttribute("aria-label", name + " " + (i + 1) + ", " + colors[i]);
+    button.setAttribute("aria-pressed", i === selected);
+    button.disabled = !open;
+    card.style.zIndex = !open && i === selected ? 1 : 0;
+  });
+  fan.lastElementChild.style.zIndex = 2;
+  fold.setAttribute("aria-expanded", open);
+  fold.textContent = open ? "Fold" : "Unfold";
+}
+function draw() {
+  cards.forEach(({ card }, i) => {
+    card.style.transform = "rotate(" + state[i].angle + "deg) translateY(" + -state[i].lift + "cqw)";
+  });
+}
+function arrange(staggered) {
+  motion?.cancel();
+  const angle = (_, i) => open ? (i - (cards.length-1)/2) * 21 : 0;
+  const lift = (_, i) => open && selected === i ? 4.5 : 0;
+  if (!anime || reduce.matches) {
+    state.forEach((s, i) => { s.angle = angle(s, i); s.lift = lift(s, i); });
+    draw();
+    return;
+  }
+  motion = anime.animate(state, {
+    angle, lift, duration: staggered ? 540 : 295, ease: "outBack(1.2)",
+    delay: staggered ? anime.stagger(38, { from: open ? "center" : "first" }) : 0,
+    onUpdate: draw, onComplete: draw
+  });
+}
+fold.addEventListener("click", () => { open = !open; paint(); arrange(true); });
+document.querySelector("#next").addEventListener("click", () => {
+  palette = (palette + 1) % palettes.length;
+  open = true;
+  selected = (selected + 2) % cards.length;
+  paint();
+  arrange(true);
+});
+reduce.addEventListener("change", () => arrange(false));
+paint();
+arrange(false);
+try {
+  anime = await import("https://cdn.jsdelivr.net/npm/animejs@4.5.0/+esm");
+  fan.dataset.engine = "anime";
+} catch {
+  // Selection and the final spread remain usable without animation.
+}
+</script>
+</body>
+</html>

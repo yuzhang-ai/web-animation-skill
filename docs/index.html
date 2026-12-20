@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web Animation Skill: copy-ready motion templates for coding agents</title>
-<meta name="description" content="29 live web animation templates across 11 libraries. Each one comes with a prompt, the code and the rules your coding agent needs to adapt it.">
+<meta name="description" content="41 live web animation templates across 11 libraries. Each one comes with a prompt, the code and the rules your coding agent needs to adapt it.">
 <link rel="canonical" href="https://yuzhang-ai.github.io/web-animation-skill/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Web Animation Skill">
 <meta property="og:title" content="Web Animation Skill: copy-ready motion for coding agents">
-<meta property="og:description" content="29 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
+<meta property="og:description" content="41 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
 <meta property="og:url" content="https://yuzhang-ai.github.io/web-animation-skill/">
 <meta property="og:image" content="https://yuzhang-ai.github.io/web-animation-skill/media/hero.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Web Animation Skill: copy-ready motion for coding agents">
-<meta name="twitter:description" content="29 live templates across 11 libraries, each with a prompt and the code.">
+<meta name="twitter:description" content="41 live templates across 11 libraries, each with a prompt and the code.">
 <meta name="twitter:image" content="https://yuzhang-ai.github.io/web-animation-skill/media/hero.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230b0c0e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22%23d7ff5a%22/%3E%3C/svg%3E">
 <script>(() => { const r = document.documentElement; let t, l; try { t = localStorage.getItem("theme"); l = localStorage.getItem("lang"); } catch {} r.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); r.lang = l === "zh" ? "zh-CN" : "en"; /* English unless the visitor chose Chinese */ })();</script>
@@ -54,9 +54,17 @@
 .shot .tag { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 9px; font: 500 12px var(--font); color: #eeece6;
               background: rgba(14,15,18,.72); backdrop-filter: blur(8px); opacity: 0; translate: 0 6px; transition: opacity .35s, translate .45s var(--ease-out); }
 .shot.focus .tag { opacity: 1; translate: 0 0; }
-.cam .dots { position: absolute; z-index: 2; left: 50%; bottom: 14px; translate: -50% 0; display: flex; gap: 6px; padding: 6px 8px; border-radius: 99px; background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(8px); }
-.cam .dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 99px; background: var(--dim); cursor: pointer; transition: width .4s var(--ease-out), background .3s; }
-.cam .dots button[aria-current="true"] { width: 18px; background: var(--ink); }
+.shot:not(.wide) { display: grid; grid-template-rows: 175px 45px; background: var(--card); text-decoration: none; }
+.shot:not(.wide) .tag { display: flex; align-items: center; justify-content: space-between; position: static; padding: 0 15px;
+  background: transparent; color: var(--ink); font-size: 14px; opacity: 1; translate: none; backdrop-filter: none; }
+.shot:not(.wide) .tag::after { content: "→"; color: var(--muted); }
+.cam .dots, .cam .playback { position: absolute; z-index: 2; display: flex; align-items: center; color: var(--ink);
+  background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(8px); border-radius: 99px; }
+.cam .playback { right: 14px; bottom: 11px; border: 1px solid var(--line-2); width: 38px; height: 38px; justify-content: center; cursor: pointer; }
+.cam .dots { left: 50%; bottom: 14px; translate: -50% 0; padding: 0 4px; }
+.cam .dots button { width: clamp(19px, 2vw, 25px); height: 32px; padding: 0; border: 0; border-radius: 7px; background: none; cursor: pointer; display: grid; place-items: center; }
+.cam .dots button::after { content: ""; width: 6px; height: 6px; border-radius: 99px; background: var(--muted); transition: width .4s var(--ease-out), background .3s; }
+.cam .dots button[aria-current="true"]::after { width: 15px; background: var(--ink); }
 
 @media (max-width: 980px) { .hero { grid-template-columns: 1fr; padding-top: 40px; gap: 36px; } }
 
@@ -259,39 +267,43 @@
       <a class="btn primary" href="templates.html" data-i18n="hero.browse">Browse templates</a>
       <div class="cmd"><code>npx skills add <b>yuzhang-ai/web-animation-skill</b></code><button type="button" data-copy-text="npx skills add yuzhang-ai/web-animation-skill" data-copy-label="Install command" aria-label="Copy install command"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button></div>
     </div>
-    <div class="meta" data-i18n="hero.meta"><span><b>29</b> templates</span><span><b>11</b> libraries</span><span><b>1</b> motion spec</span></div>
+    <div class="meta" data-i18n="hero.meta"><span><b>41</b> templates</span><span><b>11</b> libraries</span><span><b>1</b> motion spec</span></div>
   </div>
   <div class="cam" aria-label="A tour of template previews">
     <div class="cam-canvas">
-        <a class="shot" href="t/fluid-cursor.html" style="--c:0;--r:0;--w:2" data-id="fluid-cursor" tabindex="-1">
+        <a class="shot wide" href="t/fluid-cursor.html" style="--c:0;--r:0;--w:2" data-id="fluid-cursor" tabindex="-1">
           <video muted loop playsinline preload="none" data-id="fluid-cursor"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/lottie-like-button.html" style="--c:2;--r:0;--w:1" data-id="lottie-like-button" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="lottie-like-button"></video>
+        <a class="shot" href="t/comic-switch.html" style="--c:2;--r:0;--w:1" data-id="comic-switch" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="comic-switch"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/iridescent-blob.html" style="--c:3;--r:0;--w:1" data-id="iridescent-blob" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="iridescent-blob"></video>
+        <a class="shot" href="t/exploded-lens.html" style="--c:3;--r:0;--w:1" data-id="exploded-lens" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="exploded-lens"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/scroll-layout-flip.html" style="--c:0;--r:1;--w:1" data-id="scroll-layout-flip" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="scroll-layout-flip"></video>
+        <a class="shot" href="t/depth-gallery.html" style="--c:0;--r:1;--w:1" data-id="depth-gallery" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="depth-gallery"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/shape-morph-ui.html" style="--c:1;--r:1;--w:1" data-id="shape-morph-ui" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="shape-morph-ui"></video>
+        <a class="shot" href="t/type-echo.html" style="--c:1;--r:1;--w:1" data-id="type-echo" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="type-echo"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/particle-fireworks.html" style="--c:2;--r:1;--w:2" data-id="particle-fireworks" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="particle-fireworks"></video>
+        <a class="shot" href="t/glass-lens.html" style="--c:2;--r:1;--w:1" data-id="glass-lens" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="glass-lens"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/glow-cards.html" style="--c:0;--r:2;--w:2" data-id="glow-cards" tabindex="-1">
+        <a class="shot" href="t/dither-chart.html" style="--c:3;--r:1;--w:1" data-id="dither-chart" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="dither-chart"></video>
+          <span class="tag"></span></a>
+        <a class="shot wide" href="t/glow-cards.html" style="--c:0;--r:2;--w:2" data-id="glow-cards" tabindex="-1">
           <video muted loop playsinline preload="none" data-id="glow-cards"></video>
           <span class="tag"></span></a>
         <a class="shot" href="t/split-flap-words.html" style="--c:2;--r:2;--w:1" data-id="split-flap-words" tabindex="-1">
           <video muted loop playsinline preload="none" data-id="split-flap-words"></video>
           <span class="tag"></span></a>
-        <a class="shot" href="t/dot-globe.html" style="--c:3;--r:2;--w:1" data-id="dot-globe" tabindex="-1">
-          <video muted loop playsinline preload="none" data-id="dot-globe"></video>
+        <a class="shot" href="t/ascii-knot.html" style="--c:3;--r:2;--w:1" data-id="ascii-knot" tabindex="-1">
+          <video muted loop playsinline preload="none" data-id="ascii-knot"></video>
           <span class="tag"></span></a>
     </div>
-    <div class="dots" role="tablist" aria-label="Previews"></div>
+    <div class="dots" role="group" aria-label="Choose preview"></div>
+    <button class="playback" type="button" aria-label="Pause previews"></button>
   </div>
 </section>
 
@@ -529,53 +541,88 @@ for (const card of $$(".card[data-template]")) {
   const cam = $(".cam"), canvas = $(".cam-canvas", cam), shots = $$(".shot", cam), dots = $(".dots", cam);
   const byId = Object.fromEntries((window.CATALOG?.templates || []).map((t) => [t.id, t]));
   const label = (id) => (LANG() === "zh" ? byId[id]?.zh?.title : byId[id]?.title) || id;
+  const player = previewPlayer($(".playback", cam), syncTour);
+  shots.forEach((s, j) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.addEventListener("click", () => { go(j); loop(); });
+    dots.append(b);
+  });
   const relink = () => {
-    const sfx = LANG() === "zh" ? ".zh" : "";
-    shots.forEach((s) => { $(".tag", s).textContent = label(s.dataset.id); s.href = `t/${s.dataset.id}${sfx}.html`; });
+    const zh = LANG() === "zh", sfx = zh ? ".zh" : "";
+    cam.setAttribute("aria-label", zh ? "模板预览轮播" : "Template preview tour");
+    dots.setAttribute("aria-label", zh ? "选择预览" : "Choose preview");
+    shots.forEach((s, j) => {
+      const title = label(s.dataset.id);
+      $(".tag", s).textContent = title;
+      s.href = `t/${s.dataset.id}${sfx}.html`;
+      dots.children[j].setAttribute("aria-label", (zh ? "查看" : "Show ") + title);
+    });
     $$(".card[data-template] h3 a").forEach((a) => (a.href = `t/${a.closest(".card").dataset.template}${sfx}.html`));
   };
   relink(); addEventListener("langchange", relink);
-  shots.forEach((s, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Show ${$(".tag", s).textContent}`);
-    b.addEventListener("click", () => { go(i); }); dots.append(b);
-  });
   const W = 1240, H = 760;
   let i = -1, timer = 0, hover = false, onScreen = false, tween;
-  const fit = () => Math.min(cam.clientWidth / W, cam.clientHeight / H);   // whole canvas in view
+  const fit = () => Math.min(cam.clientWidth / W, cam.clientHeight / H);
   const place = (s, k) => {
-    // centre shot s at zoom k
     const x = s.offsetLeft + s.offsetWidth / 2, y = s.offsetTop + s.offsetHeight / 2;
     return { x: cam.clientWidth / 2 - x * k, y: cam.clientHeight / 2 - y * k, scale: k };
   };
-  // Previews exist in both themes; pick (and re-pick on a switch) the one that matches the page
-  const setSources = () => shots.forEach((s) => {
-    const v = $("video", s), sfx = isLight() ? "-light" : "", was = !v.paused;
-    v.poster = `templates/${v.dataset.id}/preview${sfx}.jpg`; v.src = `templates/${v.dataset.id}/preview${sfx}.mp4`;
-    if (was) v.play().catch(() => {});
-  });
-  setSources(); onTheme(setSources);
-  const play = (s) => { const v = $("video", s); if (v.preload !== "auto") v.preload = "auto"; v.play?.().catch(() => {}); };
+  const visible = new Set();
+  function syncVideos() {
+    shots.forEach(s => player.update($("video", s), onScreen && visible.has(s), true));
+  }
+  function syncTour() {
+    if (!player.playing && i >= 0) go(i, true);
+    syncVideos();
+    loop();
+  }
+  onTheme(syncVideos);
   function go(n, instant) {
     i = (n + shots.length) % shots.length;
     const s = shots[i], k = Math.min(cam.clientWidth / (s.offsetWidth + 80), cam.clientHeight / (s.offsetHeight + 80));
-    shots.forEach((x, j) => x.classList.toggle("focus", j === i));
+    shots.forEach((x, j) => {
+      x.classList.toggle("focus", j === i);
+      x.tabIndex = j === i ? 0 : -1;
+    });
     [...dots.children].forEach((d, j) => d.setAttribute("aria-current", String(j === i)));
-    shots.forEach(play);
-    if (!gsap || state.reduce || instant) { const p = place(s, k); canvas.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale})`; return; }
     tween?.kill();
+    if (!gsap || state.reduce || !player.playing || instant) {
+      const p = place(s, k);
+      if (gsap) gsap.set(canvas, p);
+      else canvas.style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.scale})`;
+      return;
+    }
     const mid = fit() * 1.02, c = { x: (cam.clientWidth - W * mid) / 2, y: (cam.clientHeight - H * mid) / 2 };
     tween = gsap.timeline()
-      .to(canvas, { x: c.x, y: c.y, scale: mid, duration: 0.75, ease: "power2.inOut" })        // pull back: see everything
-      .to(canvas, { ...place(s, k), duration: 1.05, ease: "expo.inOut" }, ">-0.1");            // push in on the next one
+      .to(canvas, { x: c.x, y: c.y, scale: mid, duration: .75, ease: "power2.inOut" })
+      .to(canvas, { ...place(s, k), duration: 1.05, ease: "expo.inOut" }, ">-0.1");
   }
-  const loop = () => { clearTimeout(timer); if (!hover && onScreen && !document.hidden && !state.reduce) timer = setTimeout(() => { go(i + 1); loop(); }, 3600); };
+  function loop() {
+    clearTimeout(timer);
+    if (!hover && !cam.matches(":focus-within") && onScreen && player.playing && !state.reduce) {
+      timer = setTimeout(() => { go(i+1); loop(); }, 3600);
+    }
+  }
   cam.classList.add("touring");
-  cam.addEventListener("pointerenter", () => { hover = true; clearTimeout(timer); });
+  cam.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") { hover = true; loop(); } });
   cam.addEventListener("pointerleave", () => { hover = false; loop(); });
-  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; shots.forEach((s) => onScreen ? play(s) : $("video", s).pause()); loop(); }).observe(cam);
-  document.addEventListener("visibilitychange", loop);
-  addEventListener("resize", () => go(i, true));
-  requestAnimationFrame(() => { if (gsap) gsap.set(canvas, { transformOrigin: "0 0", x: 0, y: 0, scale: fit() }); go(0, !gsap); loop(); });
+  cam.addEventListener("focusin", loop);
+  cam.addEventListener("focusout", () => requestAnimationFrame(loop));
+  const shotObserver = new IntersectionObserver(records => {
+    for (const e of records) {
+      if (e.isIntersecting) visible.add(e.target);
+      else visible.delete(e.target);
+    }
+    syncVideos();
+  }, { root: cam });
+  shots.forEach(s => shotObserver.observe(s));
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; syncVideos(); loop(); }).observe(cam);
+  addEventListener("resize", () => { if (i >= 0) go(i, true); });
+  requestAnimationFrame(() => {
+    if (gsap) gsap.set(canvas, { transformOrigin: "0 0", x: 0, y: 0, scale: fit() });
+    go(0, !gsap); syncVideos(); loop();
+  });
 })();
 
 /* =====================================================================

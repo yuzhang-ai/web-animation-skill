@@ -4,7 +4,8 @@
 //   generated        → /t/<id>.html and /t/<id>.zh.html (one documentation page per template and language)
 //   node scripts/build-site.mjs
 // The Pages workflow runs this too, so the local _site/ is exactly what gets deployed.
-import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cp } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { templatePage } from "./pages.mjs";
@@ -13,8 +14,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "_site");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-cpSync(join(root, "docs"), out, { recursive: true });
-cpSync(join(root, "templates"), join(out, "templates"), { recursive: true });
+await cp(join(root, "docs"), out, { recursive: true });
+await cp(join(root, "templates"), join(out, "templates"), { recursive: true });
 
 const catalog = JSON.parse(readFileSync(join(root, "templates/catalog.json"), "utf8"));
 mkdirSync(join(out, "t"));

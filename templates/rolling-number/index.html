@@ -1,0 +1,156 @@
+<!doctype html>
+<!--
+  Template: rolling-number
+  Stack: Intl.NumberFormat + requestAnimationFrame
+  Inspiration: NumberFlow by Maxwell Barvian (https://number-flow.barvian.me/). Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolling price digits</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --ink: #e0fafe; --bg: #082426; --hi: #b3ff87; --muted: #a1bdb7; --rule: #406266; }
+  .light { --ink: #0c3134; --bg: #dff0ec; --hi: #0f6560; --muted: #366361; --rule: #96b5b1; }
+  body { min-height: 100svh; display: grid; place-items: center; }
+  main { width: min(84vw, 134svh, 960px); container-type: inline-size; }
+  header, footer, .line { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { margin: 0; font-size: clamp(18px, 3.4cqw, 38px); font-weight: 580; letter-spacing: -.045em; }
+  .mark { display: flex; align-items: center; gap: 2cqw; }
+  .sheets { width: 1.34em; height: .74em; font-size: clamp(19px, 4cqw, 48px); border: .075em solid var(--hi);
+    transform: skewY(-24deg) skewX(20deg); box-shadow: 0 .14em var(--bg), 0 .215em var(--hi), 0 .36em var(--bg), 0 .435em var(--hi); margin: -.27em .24em 0 .16em; }
+  header span, .line, footer { color: var(--muted); font-size: clamp(13px, 2.1cqw, 20px); }
+  header { padding: 4cqw 0 6cqw; border-bottom: 1px solid var(--rule); }
+  .line { margin-top: 5cqw; }
+  .price { display: flex; align-items: center; justify-content: end; white-space: nowrap; margin: 1cqw 0 6cqw;
+    font: 600 18cqw/1.15 Arial, sans-serif; font-variant-numeric: tabular-nums; min-height: 1.15em; }
+  .reel { display: block; width: .56em; height: 1.15em; overflow: hidden; text-align: center; }
+  .track { display: grid; }
+  .currency { color: var(--hi); margin-right: .08em; }
+  .options { display: flex; gap: 5px; }
+  button { border: 1px solid var(--rule); border-radius: 200px; background: transparent; height: clamp(46px, 7cqw, 64px);
+    color: var(--ink); min-width: clamp(52px, 11cqw, 110px); font-weight: 520; }
+  button[aria-pressed="true"] { color: var(--bg); background: var(--hi); border-color: var(--hi); }
+  button:hover { border-color: var(--ink); }
+  button:focus-visible { outline-color: var(--ink); }
+  output { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  @media (max-width: 525px) {
+    header { padding-bottom: 10cqw; } .line { margin-top: 8cqw; } .price { margin: 4cqw 0 11cqw; }
+    footer { flex-direction: column; align-items: stretch; } button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mark"><div class="sheets" aria-hidden="true"></div><h1>Print run</h1></div>
+    <span>USD · $9.85 each</span>
+  </header>
+  <div class="line"><span>Estimate</span><span id="quantity">12 prints</span></div>
+  <div class="price" aria-hidden="true">$118.20</div>
+  <output aria-atomic="true">12 prints, $118.20</output>
+  <footer>
+    <span>Copies</span>
+    <div class="options" role="group" aria-label="Number of prints">
+      <button aria-pressed="false">1</button><button aria-pressed="true">12</button>
+      <button aria-pressed="false">120</button><button aria-pressed="false">500</button>
+    </div>
+  </footer>
+</main>
+<script>
+const unitCents = 985;
+const format = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const price = document.querySelector(".price");
+const quantity = document.querySelector("#quantity");
+const buttons = [...document.querySelectorAll("button")];
+const places = new Map();
+let frame, chosen = 12;
+const mod = n => (n % 10 + 10) % 10;
+
+function reel() {
+  const el = document.createElement("span");
+  el.className = "reel";
+  el.innerHTML = '<span class="track"><span></span><span></span></span>';
+  return { el, track: el.firstChild, position: 0, target: 0 };
+}
+
+function draw(slot, value) {
+  slot.position = value;
+  const whole = Math.floor(value);
+  if (slot.whole !== whole) {
+    slot.whole = whole;
+    slot.track.firstChild.textContent = mod(whole);
+    slot.track.lastChild.textContent = mod(whole + 1);
+  }
+  slot.track.style.transform = "translateY(" + ((whole - value) * 50) + "%)";
+}
+
+function select(copies, instant = false) {
+  cancelAnimationFrame(frame);
+  const direction = Math.sign(copies - chosen);
+  chosen = copies;
+  const total = unitCents * copies / 100;
+  buttons.forEach(b => b.setAttribute("aria-pressed", Number(b.textContent) === copies));
+  quantity.textContent = copies + (copies === 1 ? " print" : " prints");
+  document.querySelector("output").textContent = quantity.textContent + ", " + format.format(total);
+
+  // Count digits from the cents end. Separators never consume a place.
+  const nodes = [];
+  const active = [];
+  for (const { type, value } of format.formatToParts(total).reverse()) {
+    if (type === "integer" || type === "fraction") {
+      for (const digit of [...value].reverse()) {
+        const key = active.length;
+        const slot = places.get(key) || reel();
+        places.set(key, slot);
+        const start = slot.position;
+        let travel = direction >= 0 ? mod(+digit - start) : -mod(start - digit);
+        if (Math.abs(travel) < .0001) travel = 0;
+        slot.target = Math.round(start + travel);
+        active.push({ slot, start });
+        nodes.push(slot.el);
+      }
+    } else {
+      const separator = document.createElement("span");
+      separator.className = type;
+      separator.textContent = value;
+      nodes.push(separator);
+    }
+  }
+  price.replaceChildren(...nodes.reverse());
+  const from = performance.now();
+  function tick(now) {
+    let done = true;
+    active.forEach(({ slot, start }, i) => {
+      const t = instant || reduce.matches ? 1 : Math.min(1, Math.max(0, now - from) / (540 + 45 * i));
+      draw(slot, t === 1 ? slot.target : start + (slot.target - start) * (1 - (1 - t) ** 4));
+      if (t < 1) done = false;
+    });
+    if (!done) frame = requestAnimationFrame(tick);
+  }
+  tick(from);
+}
+buttons.forEach(b => b.addEventListener("click", () => {
+  if (+b.textContent !== chosen) select(+b.textContent);
+}));
+reduce.addEventListener("change", () => select(chosen, true));
+select(chosen, true);
+</script>
+</body>
+</html>

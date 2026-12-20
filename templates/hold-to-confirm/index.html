@@ -1,0 +1,189 @@
+<!doctype html>
+<!--
+  Template: hold-to-confirm
+  Stack: Pointer Events + CSS
+  Inspiration: Evil Buttons, https://www.evilbuttons.com/. Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold to confirm</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --panel: #20242a; --signal: #ff885f; --key: #343942; --paper: #edeee7; }
+  .light { --panel: #fffcf5; --signal: #ff7851; --key: #e8e3da; }
+  main { min-height: 100svh; display: grid; place-items: center; padding: 16px; }
+  .sheet { width: min(100%, 414px); display: grid; gap: 18px; justify-items: center; padding: 32px 28px 18px; border-radius: 30px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: 0 30px 66px -34px #06080d70; }
+  .folder { position: relative; width: 114px; height: 76px; margin: 27px 0 3px; isolation: isolate;
+    background: #c6401b; border-radius: 8px; transform: rotate(-5deg); }
+  .folder::before, .folder::after, .file { position: absolute; content: ""; border-radius: 7px; }
+  .folder::before { inset: -9px 56% 0 0; z-index: -1; background: inherit; }
+  .file { inset: -16px 9px 25px; background: repeating-linear-gradient(#868a912e 0 2px, transparent 2px 7px) center 11px / 70% 42% no-repeat, var(--paper);
+    border: 1px solid #93908959; transform: translateY(-9px) rotate(12deg); }
+  .file:first-child { transform: translateY(-4px) rotate(-8deg); background: #babab3; }
+  .folder::after { inset: 8px 0 0; background: linear-gradient(155deg, #ffae7d, var(--signal) 55%, #ec5529);
+    transform-origin: bottom; transform: perspective(180px) rotateX(-13deg); border: 1px solid #ffbd99; box-shadow: 0 9px 22px -7px #340d045c; }
+  .done .file { transform: translateY(28px) rotate(0); }
+  .done .folder::after { transform: perspective(180px) rotateX(0); }
+  h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.045em; }
+  button { border: 0; background: transparent; font-size: 15px; font-weight: 580; touch-action: manipulation; }
+  #hold { position: relative; width: 100%; min-height: 60px; display: grid; align-items: center; padding: 0 8px; border-radius: 16px;
+    overflow: hidden; background: var(--key); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #hold:hover { box-shadow: inset 0 0 0 1px var(--dim); }
+  .fill { position: absolute; inset: 0; background: var(--signal); color: #231510; display: grid; place-items: center;
+    clip-path: inset(0 var(--remaining, 100%) 0 0); }
+  #hint { color: var(--dim); font-size: 14px; text-align: center; margin: -6px 0 0; min-height: 2.8em; text-wrap: balance; }
+  #alternative { min-height: 44px; color: var(--dim); margin-top: -12px; font-weight: 500; }
+  #alternative:hover { color: var(--ink); text-decoration: underline; }
+  .done #alternative { visibility: hidden; }
+  @media (min-width: 780px) and (min-height: 630px) { .sheet { transform: scale(1.32); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .file, .folder::after { transition: transform .46s cubic-bezier(.23,1.38,.41,1); }
+    .file + .file { transition-delay: .06s; }
+    #hold { transition: transform .12s; }
+    #hold:active { transform: scale(.975); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fill { display: none; } #hold.ready { background: var(--signal); color: #231510; } }
+  @media (max-height: 424px) { .sheet { padding-block: 10px; gap: 10px; } .folder { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="sheet">
+    <div class="folder" aria-hidden="true"><span class="file"></span><span class="file"></span></div>
+    <h1>Archive this draft?</h1>
+    <p id="hint" role="status">Hold for a second, then release to archive. Move away to cancel.</p>
+    <button id="hold" type="button" aria-describedby="hint" disabled>
+      <span class="label">Hold to archive</span><span class="fill" aria-hidden="true">Hold to archive</span>
+    </button>
+    <button id="alternative" type="button" disabled>Confirm in two steps</button>
+    <noscript>This local demo needs JavaScript. No files are changed.</noscript>
+  </section>
+</main>
+<script>
+// This demo changes local UI state only. An actual archive would need a success/error response.
+const hold = document.querySelector("#hold");
+const alternative = document.querySelector("#alternative");
+const hint = document.querySelector("#hint");
+const message = hint.textContent;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const duration = 1000;
+let mode = "idle", press = null, frame = 0;
+hold.disabled = alternative.disabled = false;
+
+function label(text) {
+  hold.querySelector(".label").textContent = text;
+  hold.querySelector(".fill").textContent = text;
+}
+
+function setMode(next, detail) {
+  cancelAnimationFrame(frame);
+  press = null;
+  mode = next;
+  const done = next === "done", confirm = next === "confirm";
+  document.querySelector(".sheet").classList.toggle("done", done);
+  document.querySelector("h1").textContent = done ? "Draft archived" : "Archive this draft?";
+  hold.classList.remove("ready");
+  hold.style.removeProperty("--remaining");
+  label(done ? "Undo archive" : confirm ? "Confirm archive" : "Hold to archive");
+  alternative.textContent = confirm ? "Cancel" : "Confirm in two steps";
+  alternative.disabled = done;
+  hint.textContent = detail || (done ? "Archived in this demo only." : confirm ? "Choose Confirm archive below, or cancel." : message);
+}
+
+function tick() {
+  if (!press) return;
+  const progress = Math.min(1, (performance.now() - press.start) / duration);
+  if (!reduce.matches) hold.style.setProperty("--remaining", (100 - progress * 100) + "%");
+  if (progress < 1) frame = requestAnimationFrame(tick);
+  else {
+    hold.classList.add("ready");
+    label("Release to archive");
+    hint.textContent = "Release here to archive, or move away to cancel.";
+  }
+}
+
+function begin(id) {
+  press = { id, start: performance.now() };
+  hint.textContent = "Keep holding. Move away or press Escape to cancel.";
+  tick();
+}
+
+function finish(id) {
+  if (press?.id !== id) return;
+  if (performance.now() - press.start >= duration) setMode("done");
+  else setMode("idle", "Released early. Hold for a second or use two steps.");
+}
+
+function cancel() {
+  if (press) setMode("idle", "Cancelled. The draft is unchanged.");
+}
+const inside = e => {
+  const r = hold.getBoundingClientRect();
+  return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+};
+hold.addEventListener("pointerdown", e => {
+  if (mode !== "idle" || press || e.button !== 0 || !e.isPrimary) return;
+  hold.setPointerCapture(e.pointerId);
+  begin(e.pointerId);
+});
+hold.addEventListener("pointermove", e => {
+  if (e.pointerId === press?.id && !inside(e)) cancel();
+});
+hold.addEventListener("pointerup", e => {
+  if (e.pointerId !== press?.id) return;
+  if (!inside(e)) cancel();
+  else finish(e.pointerId);
+});
+for (const name of ["pointercancel", "lostpointercapture"]) {
+  hold.addEventListener(name, e => { if (press?.id === e.pointerId) cancel(); });
+}
+hold.addEventListener("contextmenu", e => { if (press) e.preventDefault(); });
+hold.addEventListener("keydown", e => {
+  if (e.key !== " " && e.key !== "Enter") return;
+  e.preventDefault();
+  if (!e.repeat && !press) {
+    if (mode === "idle") begin(e.key);
+    else setMode(mode === "confirm" ? "done" : "idle");
+  }
+});
+hold.addEventListener("keyup", e => {
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); finish(e.key); }
+});
+// Pointer up owns the timed path. A separate click must never undo a just-completed hold.
+let untimed = false;
+hold.addEventListener("pointerdown", () => { untimed = mode !== "idle"; });
+hold.addEventListener("click", e => {
+  if (press || (e.detail && !untimed)) return;
+  untimed = false;
+  if (mode === "idle") setMode("confirm"); // assistive activation without pointer events
+  else setMode(mode === "confirm" ? "done" : "idle");
+});
+alternative.addEventListener("click", () => {
+  setMode(mode === "confirm" ? "idle" : "confirm");
+  hold.focus();
+});
+addEventListener("keydown", e => { if (e.key === "Escape") setMode(mode === "done" ? "done" : "idle"); });
+hold.addEventListener("blur", cancel);
+addEventListener("blur", cancel);
+document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });
+addEventListener("pagehide", cancel);
+</script>
+</body>
+</html>

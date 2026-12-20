@@ -2,11 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Copy-ready motion for coding agents.** Agents can't watch an animation, so they guess. This skill gives them 29 working templates to start from, a motion spec to time them by, and a way to check the frames before anything ships.
+**Start from working motion.** Give your coding agent 41 runnable examples, from a two-step confirmation to a camera lens you can take apart, plus the timing rules and browser checks to adapt them.
 
 [![skills.sh installs](https://www.skills.sh/b/yuzhang-ai/web-animation-skill)](https://skills.sh/yuzhang-ai/web-animation-skill)
 [![Live site](https://img.shields.io/badge/live-site-d7ff5a?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/)
-[![Templates](https://img.shields.io/badge/templates-29-9a8cff?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/templates.html)
+[![Templates](https://img.shields.io/badge/templates-41-9a8cff?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/templates.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](#license)
 
 ```bash
@@ -26,15 +26,15 @@ Works with Claude Code, Codex, Cursor, GitHub Copilot and any agent that reads `
 <p align="center">
   <a href="https://yuzhang-ai.github.io/web-animation-skill/"><img src="docs/media/demo.gif" alt="Tour: the home page camera moving between previews, then the live stack cards" width="720"></a>
   <br>
-  <a href="https://yuzhang-ai.github.io/web-animation-skill/"><b>Open the site</b></a> · <a href="https://yuzhang-ai.github.io/web-animation-skill/templates.html">Template gallery</a> · <a href="docs/media/demo.mp4">Full tour (MP4, 32 s)</a>
+  <a href="https://yuzhang-ai.github.io/web-animation-skill/"><b>Open the site</b></a> · <a href="https://yuzhang-ai.github.io/web-animation-skill/templates.html">Template gallery</a> · <a href="docs/media/demo.mp4">Full tour (MP4, 37 s)</a>
 </p>
 
 ## Why
 
-- **It starts from something that works.** Before writing an effect, the agent opens [templates/CATALOG.md](templates/CATALOG.md) and adapts the closest of 29 templates: one self-contained page each, with a prompt, the knobs worth changing and the pitfalls, all checked in a real browser. Weaker models copy a good example far better than they invent one.
+- **Choose by effect.** Use the [catalog](templates/CATALOG.md) to find a close match. Each example pairs a runnable page with a prompt, starting values and pitfalls.
 - **It moves things on purpose.** The [motion spec](spec/motion.md) says which curve fits which situation (entering, leaving, a hard stop, an overshoot, a spring), how long things take by distance, and how every control state moves.
 - **It looks before it ships.** The agent freezes time with Playwright, screenshots fixed moments and checks them: no first-frame flash, no jumps, nothing left at `opacity: 0`, reduced motion still works.
-- **It writes current APIs.** `motion/react` instead of `framer-motion`, the Anime.js v4 API, GSAP plugins that are now free, COBE 2's `update()`, three.js `setAnimationLoop`.
+- **Test the interaction.** Change a price mid-roll, cancel a hold, switch on reduced motion or restore a lost graphics context. The interaction checks assert the resulting state.
 
 ## Install
 
@@ -48,16 +48,16 @@ Or copy `SKILL.md`, `rules/`, `templates/` and `spec/` into your agent's skills 
 
 ## Templates
 
-29 templates across 13 stacks. Every one opens as a live page with Preview / Code / Prompt tabs, in dark or light, in English or Chinese.
+41 templates across 13 stacks. [Explore the 12 additions](https://yuzhang-ai.github.io/web-animation-skill/templates.html?set=new) or search the gallery by effect, use or stack in English or Chinese. Each page includes a live demo, source code and an English prompt, with guidance in both languages.
 
 | Stack | Templates |
 |---|---|
-| CSS & native APIs (11) | [View transition grid](https://yuzhang-ai.github.io/web-animation-skill/t/view-transition-grid.html) · [Conic ring](https://yuzhang-ai.github.io/web-animation-skill/t/conic-ring.html) · [Drag parallax track](https://yuzhang-ai.github.io/web-animation-skill/t/drag-parallax-track.html) · [Glow cards](https://yuzhang-ai.github.io/web-animation-skill/t/glow-cards.html) · [Infinite marquee](https://yuzhang-ai.github.io/web-animation-skill/t/infinite-marquee.html) · [Jelly button](https://yuzhang-ai.github.io/web-animation-skill/t/jelly-button.html) · [Motion curves](https://yuzhang-ai.github.io/web-animation-skill/t/motion-curves.html) · [Scroll drum picker](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-drum-picker.html) · [Shape morph UI](https://yuzhang-ai.github.io/web-animation-skill/t/shape-morph-ui.html) · [SVG spinners](https://yuzhang-ai.github.io/web-animation-skill/t/svg-spinners.html) · [Text scramble](https://yuzhang-ai.github.io/web-animation-skill/t/text-scramble.html) |
-| GSAP (4) | [Motion path timeline](https://yuzhang-ai.github.io/web-animation-skill/t/motion-path-timeline.html) · [Split-flap words](https://yuzhang-ai.github.io/web-animation-skill/t/split-flap-words.html) · [Scroll layout flip](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-layout-flip.html) · [Split text reveal](https://yuzhang-ai.github.io/web-animation-skill/t/split-text-reveal.html) |
-| Motion (1) | [Spring goo trail](https://yuzhang-ai.github.io/web-animation-skill/t/spring-goo-trail.html) |
-| Anime.js v4 (1) | [Stagger ripple grid](https://yuzhang-ai.github.io/web-animation-skill/t/stagger-ripple-grid.html) |
-| Three.js & WebGL (4) | [Iridescent blob](https://yuzhang-ai.github.io/web-animation-skill/t/iridescent-blob.html) · [Dot globe](https://yuzhang-ai.github.io/web-animation-skill/t/dot-globe.html) · [Fluid cursor](https://yuzhang-ai.github.io/web-animation-skill/t/fluid-cursor.html) · [Ink seam transition](https://yuzhang-ai.github.io/web-animation-skill/t/seam-transition.html) |
-| Canvas 2D (1) | [Flow field hero](https://yuzhang-ai.github.io/web-animation-skill/t/flow-field-hero.html) |
+| CSS & native APIs (16) | [View transition grid](https://yuzhang-ai.github.io/web-animation-skill/t/view-transition-grid.html) · [Comic switch](https://yuzhang-ai.github.io/web-animation-skill/t/comic-switch.html) · [Conic ring](https://yuzhang-ai.github.io/web-animation-skill/t/conic-ring.html) · [Depth scroll gallery](https://yuzhang-ai.github.io/web-animation-skill/t/depth-gallery.html) · [Drag parallax track](https://yuzhang-ai.github.io/web-animation-skill/t/drag-parallax-track.html) · [Glow cards](https://yuzhang-ai.github.io/web-animation-skill/t/glow-cards.html) · [Hold to confirm](https://yuzhang-ai.github.io/web-animation-skill/t/hold-to-confirm.html) · [Infinite marquee](https://yuzhang-ai.github.io/web-animation-skill/t/infinite-marquee.html) · [Jelly button](https://yuzhang-ai.github.io/web-animation-skill/t/jelly-button.html) · [Motion curves](https://yuzhang-ai.github.io/web-animation-skill/t/motion-curves.html) · [Point-origin iris](https://yuzhang-ai.github.io/web-animation-skill/t/iris-transition.html) · [Rolling price digits](https://yuzhang-ai.github.io/web-animation-skill/t/rolling-number.html) · [Scroll drum picker](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-drum-picker.html) · [Shape morph UI](https://yuzhang-ai.github.io/web-animation-skill/t/shape-morph-ui.html) · [SVG spinners](https://yuzhang-ai.github.io/web-animation-skill/t/svg-spinners.html) · [Text scramble](https://yuzhang-ai.github.io/web-animation-skill/t/text-scramble.html) |
+| GSAP (5) | [Motion path timeline](https://yuzhang-ai.github.io/web-animation-skill/t/motion-path-timeline.html) · [Split-flap words](https://yuzhang-ai.github.io/web-animation-skill/t/split-flap-words.html) · [Kinetic type echoes](https://yuzhang-ai.github.io/web-animation-skill/t/type-echo.html) · [Scroll layout flip](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-layout-flip.html) · [Split text reveal](https://yuzhang-ai.github.io/web-animation-skill/t/split-text-reveal.html) |
+| Motion (2) | [Spring goo trail](https://yuzhang-ai.github.io/web-animation-skill/t/spring-goo-trail.html) · [Spring record dock](https://yuzhang-ai.github.io/web-animation-skill/t/spring-dock.html) |
+| Anime.js v4 (2) | [Stagger ripple grid](https://yuzhang-ai.github.io/web-animation-skill/t/stagger-ripple-grid.html) · [Hinged swatch fan](https://yuzhang-ai.github.io/web-animation-skill/t/swatch-fan.html) |
+| Three.js & WebGL (6) | [Iridescent blob](https://yuzhang-ai.github.io/web-animation-skill/t/iridescent-blob.html) · [Dot globe](https://yuzhang-ai.github.io/web-animation-skill/t/dot-globe.html) · [Exploded camera lens](https://yuzhang-ai.github.io/web-animation-skill/t/exploded-lens.html) · [Fluid cursor](https://yuzhang-ai.github.io/web-animation-skill/t/fluid-cursor.html) · [Fluted glass lens](https://yuzhang-ai.github.io/web-animation-skill/t/glass-lens.html) · [Ink seam transition](https://yuzhang-ai.github.io/web-animation-skill/t/seam-transition.html) |
+| Canvas 2D (3) | [Flow field hero](https://yuzhang-ai.github.io/web-animation-skill/t/flow-field-hero.html) · [ASCII knot](https://yuzhang-ai.github.io/web-animation-skill/t/ascii-knot.html) · [Dithered elevation chart](https://yuzhang-ai.github.io/web-animation-skill/t/dither-chart.html) |
 | D3 (1) | [Donut transition](https://yuzhang-ai.github.io/web-animation-skill/t/donut-transition.html) |
 | Lottie (1) | [Lottie like button](https://yuzhang-ai.github.io/web-animation-skill/t/lottie-like-button.html) |
 | Flubber (1) | [Flubber morph](https://yuzhang-ai.github.io/web-animation-skill/t/flubber-morph.html) |
@@ -66,7 +66,7 @@ Or copy `SKILL.md`, `rules/`, `templates/` and `spec/` into your agent's skills 
 | Proton (1) | [Particle fireworks](https://yuzhang-ai.github.io/web-animation-skill/t/particle-fireworks.html) |
 | Export (1) | [GIF export](https://yuzhang-ai.github.io/web-animation-skill/t/gif-export.html) |
 
-Browse them in the [gallery](https://yuzhang-ai.github.io/web-animation-skill/templates.html). Adapted and inspired sources are credited in [THIRD_PARTY.md](THIRD_PARTY.md).
+Combine effect and stack filters in the [gallery](https://yuzhang-ai.github.io/web-animation-skill/templates.html). [Design references](templates/REFERENCES.md) describe the choices behind the examples. See [credits](THIRD_PARTY.md) for adapted and inspired work.
 
 ## How it works
 
@@ -113,14 +113,15 @@ The site is [docs/](docs/) (home, gallery) plus [templates/](templates/) plus on
 |---|---|
 | `node scripts/build-catalog.mjs` | Rebuilds `templates/catalog.json`, `CATALOG.md` and `THIRD_PARTY.md` from each `meta.json` |
 | `node scripts/build-site.mjs` | Assembles `_site/`, exactly what Pages deploys |
-| `node scripts/check-templates.mjs` | Opens every template in Chromium: console errors, mobile overflow, reduced motion |
+| `node scripts/check-templates.mjs --no-write` | Checks Chromium errors, narrow-screen overflow and reduced motion without changing posters |
+| `node scripts/check-interactions.mjs` | After a site build, checks controls, interruption, fallback, filters, navigation and copying prompts and code with a simulated clipboard |
 | `node scripts/check-site.mjs` | Whole-page pass of the site in both languages and themes |
 | `node scripts/record-previews.mjs` | Records each template's preview video in both themes |
 | `node scripts/record-readme.mjs` | Re-shoots the images and tour on this page |
 
 The checks need Playwright (`npm i -D playwright`) and the recorders need ffmpeg.
 
-**Adding a template:** create `templates/<id>/` with `index.html`, `prompt.md` (Effect, Use it for, a fenced Prompt, Knobs, Pitfalls) and `meta.json`, add its Chinese copy to `templates/i18n.zh.json`, then run the catalog, check and record scripts.
+To add an example, follow `templates/hold-to-confirm/` and add the translation to `templates/i18n.zh.json`. Use `check.sequence` for timed actions and `check.posterAt` for the still frame in the finished clip, both in seconds. For async rendering, set `check.ready` to a selector that becomes visible when the effect is ready. Record previews, rebuild the catalog and site, then run the checks.
 
 ## Scope
 

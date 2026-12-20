@@ -2,11 +2,11 @@
 
 [English](README.md) · **简体中文**
 
-**给 AI 编程助手的现成动效。** Agent 看不见动画，只能靠猜。这个 Skill 给它 29 个可直接改用的模板、一份决定动效节奏的规范，以及上线前逐帧检查的方法。
+**让 AI 编程助手从一个能跑的例子开始做动效。** 41 个模板覆盖按钮反馈、动态字体、滚动叙事、数据变化和三维产品展示。每个模板都有可复制的提示词、源码和调整建议，配套一份动效规范。
 
 [![skills.sh installs](https://www.skills.sh/b/yuzhang-ai/web-animation-skill)](https://skills.sh/yuzhang-ai/web-animation-skill)
 [![Live site](https://img.shields.io/badge/live-site-d7ff5a?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/)
-[![Templates](https://img.shields.io/badge/templates-29-9a8cff?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/templates.html)
+[![Templates](https://img.shields.io/badge/templates-41-9a8cff?style=flat-square)](https://yuzhang-ai.github.io/web-animation-skill/templates.html)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](#许可)
 
 ```bash
@@ -26,15 +26,15 @@ npx skills add yuzhang-ai/web-animation-skill
 <p align="center">
   <a href="https://yuzhang-ai.github.io/web-animation-skill/"><img src="docs/media/demo.gif" alt="演示：首页镜头巡游、实时运行的技术栈卡片" width="720"></a>
   <br>
-  <a href="https://yuzhang-ai.github.io/web-animation-skill/"><b>打开网站</b></a> · <a href="https://yuzhang-ai.github.io/web-animation-skill/templates.html">模板总览</a> · <a href="docs/media/demo.mp4">完整导览视频（MP4，32 秒）</a>
+  <a href="https://yuzhang-ai.github.io/web-animation-skill/"><b>打开网站</b></a> · <a href="https://yuzhang-ai.github.io/web-animation-skill/templates.html">模板总览</a> · <a href="docs/media/demo.mp4">完整导览视频（MP4，约 37 秒）</a>
 </p>
 
 ## 为什么好用
 
-- **从能用的效果开始。** 写动效之前，Agent 先查 [templates/CATALOG.md](templates/CATALOG.md)，挑出最接近的模板来改。共 29 个模板，每个都是一个独立页面，附带提示词、值得调整的参数和常见的坑，全部在真实浏览器里检查过。能力弱一些的模型照着好例子改，效果远好于凭空发挥。
+- **按效果找起点。** 先查[模板目录](templates/CATALOG.md)，再读对应的 `prompt.md` 和 `index.html`。每个例子都标明适用场景、可调参数和容易出错的地方。
 - **有依据地动。** [动效规范](spec/motion.md)写明了什么场景用什么曲线（进场、离场、急停、过冲、弹簧），按距离该用多长时间，以及每种控件状态怎么动。
 - **上线前先看一眼。** Agent 用 Playwright 冻结时间，截取固定时刻的画面并检查：首帧不闪、过程不跳、没有元素卡在 `opacity: 0`，减弱动态效果时也能正常工作。
-- **用的是当前的 API。** 用 `motion/react` 而不是 `framer-motion`，用 Anime.js v4 的新 API、已经免费的 GSAP 插件、COBE 2 的 `update()`、three.js 的 `setAnimationLoop`。
+- **把关键操作测一遍。** 改价时再改一次、长按中途取消、切到减少动态效果、恢复三维画面。配套脚本会核对最后显示的内容和实际状态。
 
 ## 安装
 
@@ -48,16 +48,16 @@ npx skills add yuzhang-ai/web-animation-skill
 
 ## 模板
 
-共 29 个模板，覆盖 13 个技术栈。每个模板都能在线打开，带预览 / 代码 / 提示词三个标签，支持深浅两种主题和中英两种语言。提示词保持英文，AI 理解得更准确。
+共 41 个模板，覆盖 13 个技术栈。可以[只看这次新增的 12 个模板](https://yuzhang-ai.github.io/web-animation-skill/templates.html?set=new)，也可以用中英文关键词查找效果、用途或技术栈。详情页提供中英文说明、深浅色预览、源码和英文提示词。
 
 | 技术栈 | 模板 |
 |---|---|
-| CSS 与原生 API (11) | [View Transitions 网格](https://yuzhang-ai.github.io/web-animation-skill/t/view-transition-grid.zh.html) · [锥形渐变光环](https://yuzhang-ai.github.io/web-animation-skill/t/conic-ring.zh.html) · [拖拽视差画廊](https://yuzhang-ai.github.io/web-animation-skill/t/drag-parallax-track.zh.html) · [光晕卡片](https://yuzhang-ai.github.io/web-animation-skill/t/glow-cards.zh.html) · [无限跑马灯](https://yuzhang-ai.github.io/web-animation-skill/t/infinite-marquee.zh.html) · [果冻按钮](https://yuzhang-ai.github.io/web-animation-skill/t/jelly-button.zh.html) · [运动曲线对照](https://yuzhang-ai.github.io/web-animation-skill/t/motion-curves.zh.html) · [滚动 3D 滚轮](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-drum-picker.zh.html) · [单图形形变 UI](https://yuzhang-ai.github.io/web-animation-skill/t/shape-morph-ui.zh.html) · [SVG 加载动画](https://yuzhang-ai.github.io/web-animation-skill/t/svg-spinners.zh.html) · [乱码解密文字](https://yuzhang-ai.github.io/web-animation-skill/t/text-scramble.zh.html) |
-| GSAP (4) | [路径动画时间线](https://yuzhang-ai.github.io/web-animation-skill/t/motion-path-timeline.zh.html) · [翻牌字](https://yuzhang-ai.github.io/web-animation-skill/t/split-flap-words.zh.html) · [滚动布局重组](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-layout-flip.zh.html) · [文字揭示](https://yuzhang-ai.github.io/web-animation-skill/t/split-text-reveal.zh.html) |
-| Motion (1) | [弹簧黏液拖尾](https://yuzhang-ai.github.io/web-animation-skill/t/spring-goo-trail.zh.html) |
-| Anime.js v4 (1) | [交错涟漪网格](https://yuzhang-ai.github.io/web-animation-skill/t/stagger-ripple-grid.zh.html) |
-| Three.js 与 WebGL (4) | [幻彩球体](https://yuzhang-ai.github.io/web-animation-skill/t/iridescent-blob.zh.html) · [点阵地球](https://yuzhang-ai.github.io/web-animation-skill/t/dot-globe.zh.html) · [流体光标](https://yuzhang-ai.github.io/web-animation-skill/t/fluid-cursor.zh.html) · [墨水交界转场](https://yuzhang-ai.github.io/web-animation-skill/t/seam-transition.zh.html) |
-| Canvas 2D (1) | [流场首屏](https://yuzhang-ai.github.io/web-animation-skill/t/flow-field-hero.zh.html) |
+| CSS 与原生 API (16) | [View Transitions 网格](https://yuzhang-ai.github.io/web-animation-skill/t/view-transition-grid.zh.html) · [漫画冲击开关](https://yuzhang-ai.github.io/web-animation-skill/t/comic-switch.zh.html) · [锥形渐变光环](https://yuzhang-ai.github.io/web-animation-skill/t/conic-ring.zh.html) · [纵深滚动画廊](https://yuzhang-ai.github.io/web-animation-skill/t/depth-gallery.zh.html) · [拖拽视差画廊](https://yuzhang-ai.github.io/web-animation-skill/t/drag-parallax-track.zh.html) · [光晕卡片](https://yuzhang-ai.github.io/web-animation-skill/t/glow-cards.zh.html) · [长按确认与撤销](https://yuzhang-ai.github.io/web-animation-skill/t/hold-to-confirm.zh.html) · [无限跑马灯](https://yuzhang-ai.github.io/web-animation-skill/t/infinite-marquee.zh.html) · [果冻按钮](https://yuzhang-ai.github.io/web-animation-skill/t/jelly-button.zh.html) · [运动曲线对照](https://yuzhang-ai.github.io/web-animation-skill/t/motion-curves.zh.html) · [昼夜圆形转场](https://yuzhang-ai.github.io/web-animation-skill/t/iris-transition.zh.html) · [滚轮报价](https://yuzhang-ai.github.io/web-animation-skill/t/rolling-number.zh.html) · [滚动 3D 滚轮](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-drum-picker.zh.html) · [单图形形变 UI](https://yuzhang-ai.github.io/web-animation-skill/t/shape-morph-ui.zh.html) · [SVG 加载动画](https://yuzhang-ai.github.io/web-animation-skill/t/svg-spinners.zh.html) · [乱码解密文字](https://yuzhang-ai.github.io/web-animation-skill/t/text-scramble.zh.html) |
+| GSAP (5) | [路径动画时间线](https://yuzhang-ai.github.io/web-animation-skill/t/motion-path-timeline.zh.html) · [翻牌字](https://yuzhang-ai.github.io/web-animation-skill/t/split-flap-words.zh.html) · [叠印动态字](https://yuzhang-ai.github.io/web-animation-skill/t/type-echo.zh.html) · [滚动布局重组](https://yuzhang-ai.github.io/web-animation-skill/t/scroll-layout-flip.zh.html) · [文字揭示](https://yuzhang-ai.github.io/web-animation-skill/t/split-text-reveal.zh.html) |
+| Motion (2) | [弹簧黏液拖尾](https://yuzhang-ai.github.io/web-animation-skill/t/spring-goo-trail.zh.html) · [弹簧唱片栏](https://yuzhang-ai.github.io/web-animation-skill/t/spring-dock.zh.html) |
+| Anime.js v4 (2) | [交错涟漪网格](https://yuzhang-ai.github.io/web-animation-skill/t/stagger-ripple-grid.zh.html) · [扇形色卡](https://yuzhang-ai.github.io/web-animation-skill/t/swatch-fan.zh.html) |
+| Three.js 与 WebGL (6) | [幻彩球体](https://yuzhang-ai.github.io/web-animation-skill/t/iridescent-blob.zh.html) · [点阵地球](https://yuzhang-ai.github.io/web-animation-skill/t/dot-globe.zh.html) · [相机镜头拆解](https://yuzhang-ai.github.io/web-animation-skill/t/exploded-lens.zh.html) · [流体光标](https://yuzhang-ai.github.io/web-animation-skill/t/fluid-cursor.zh.html) · [长虹玻璃折射镜](https://yuzhang-ai.github.io/web-animation-skill/t/glass-lens.zh.html) · [墨水交界转场](https://yuzhang-ai.github.io/web-animation-skill/t/seam-transition.zh.html) |
+| Canvas 2D (3) | [流场首屏](https://yuzhang-ai.github.io/web-animation-skill/t/flow-field-hero.zh.html) · [三维字符绳结](https://yuzhang-ai.github.io/web-animation-skill/t/ascii-knot.zh.html) · [网点海拔图](https://yuzhang-ai.github.io/web-animation-skill/t/dither-chart.zh.html) |
 | D3 (1) | [环形图过渡](https://yuzhang-ai.github.io/web-animation-skill/t/donut-transition.zh.html) |
 | Lottie (1) | [Lottie 点赞按钮](https://yuzhang-ai.github.io/web-animation-skill/t/lottie-like-button.zh.html) |
 | Flubber (1) | [Flubber 形变](https://yuzhang-ai.github.io/web-animation-skill/t/flubber-morph.zh.html) |
@@ -66,7 +66,7 @@ npx skills add yuzhang-ai/web-animation-skill
 | Proton (1) | [粒子烟花](https://yuzhang-ai.github.io/web-animation-skill/t/particle-fireworks.zh.html) |
 | 导出 (1) | [GIF 导出](https://yuzhang-ai.github.io/web-animation-skill/t/gif-export.zh.html) |
 
-在[模板总览](https://yuzhang-ai.github.io/web-animation-skill/templates.html)里浏览。改编和参考的来源列在 [THIRD_PARTY.md](THIRD_PARTY.md)。
+[模板总览](https://yuzhang-ai.github.io/web-animation-skill/templates.html)支持按效果和技术栈组合筛选。[设计参考](templates/REFERENCES.md)记录了从作品到模板的取舍，改编与灵感来源见[署名清单](THIRD_PARTY.md)。
 
 ## 工作方式
 
@@ -113,14 +113,15 @@ Render   → 懒加载，离屏暂停，需要时导出 GIF / MP4
 |---|---|
 | `node scripts/build-catalog.mjs` | 根据各模板的 `meta.json` 重新生成 `templates/catalog.json`、`CATALOG.md` 和 `THIRD_PARTY.md` |
 | `node scripts/build-site.mjs` | 组装 `_site/`，与 Pages 部署的内容完全一致 |
-| `node scripts/check-templates.mjs` | 在 Chromium 里打开每个模板：控制台报错、手机宽度溢出、减弱动态效果 |
+| `node scripts/check-templates.mjs --no-write` | 检查全部模板的加载错误、手机宽度溢出和减少动态效果，保留现有封面 |
+| `node scripts/check-interactions.mjs` | 构建站点后，验证新增模板的操作、中断恢复、画廊筛选和详情页导航，用模拟剪贴板核对提示词与代码复制 |
 | `node scripts/check-site.mjs` | 对网站做整页检查，覆盖两种语言和两种主题 |
 | `node scripts/record-previews.mjs` | 为每个模板录制深浅两版预览视频 |
 | `node scripts/record-readme.mjs` | 重新生成本页的配图和导览视频 |
 
 检查脚本需要 Playwright（`npm i -D playwright`），录制脚本需要 ffmpeg。
 
-**新增模板：** 新建 `templates/<id>/`，放入 `index.html`、`prompt.md`（Effect、Use it for、Prompt 代码块、Knobs、Pitfalls）和 `meta.json`；在 `templates/i18n.zh.json` 里补上中文文案；然后运行目录、检查和录制脚本。
+新增模板时，先参照 `templates/hold-to-confirm/` 的页面、提示词和元数据，在 `templates/i18n.zh.json` 补中文。录制需要指定动作时，可以用 `check.sequence` 设置操作时间，用 `check.posterAt` 指定视频中的封面时刻，单位均为秒。异步加载的效果用 `check.ready` 指定应当可见的元素。先录制，再构建目录和站点，最后运行检查。
 
 ## 适用范围
 

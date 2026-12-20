@@ -135,6 +135,10 @@ function List() {
 
 ## Driving Anime.js from another loop (Three.js, tests, frame capture)
 
+If the installed package exposes the [Three.js adapter](https://animejs.com/documentation/adapters/threejs-adapter/), load `import "animejs/adapters/three"` once before passing Three.js objects directly to `animate()`. One renderer still owns the frame. Use the engine switch below only when you control all Anime.js updates in the page.
+
+For a DOM example with independent targets, the [swatch fan](../templates/swatch-fan/) animates a small array of angle and offset values. It cancels an outgoing stagger and recomputes the target from the current selection.
+
 ```js
 import { engine } from "animejs";
 engine.useDefaultMainLoop = false;          // stop Anime.js's own rAF

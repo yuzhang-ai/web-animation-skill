@@ -64,7 +64,7 @@ Drawing on a canvas?
 - **Already in the project?** Use it. Two animation libraries doing the same job is worse than either one.
 - **React + GSAP?** Fine: use `useGSAP`. Pick Motion if you mostly need enter/exit and layout. Pick GSAP if you mostly need scroll choreography.
 - **GSAP vs Anime.js:** both are free and full-featured. GSAP has ScrollTrigger pinning, the bigger community, and more plugins. Anime.js is smaller, ES-module-first, and has a nicer stagger-grid API.
-- **Lottie vs Rive:** Lottie plays back an AE timeline. Rive is interactive (state machines, inputs) and edited in Rive. If the animation must react to the user, use Rive.
+- **Lottie and Rive.** Pick the player that matches the supplied asset. Lottie plays an After Effects export. For a Rive state machine, agree on the data-binding contract or identify any legacy inputs. See [Rive](rive.md) for both paths.
 - **Konva vs Two.js:** Konva is for apps where users manipulate shapes. Two.js is for scenes you program.
 - **Heavy libraries** (Three.js, Lottie, Rive, D3): lazy-load them with dynamic `import()` so they don't block first paint.
 

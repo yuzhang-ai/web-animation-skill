@@ -27,13 +27,20 @@ type        display face + text face + mono, with the contrast between them stat
 
 ## 2. One signature effect above the fold
 
-The first screen needs **one** effect that:
+Choose one effect that explains the subject at rest. Let the visitor decide when to explore it. A short introduction can show how a decorative surface behaves. For a control or a product model, a clear selected state and an obvious handle can do that job without autoplay.
 
-1. **Moves without input.** It is alive within the first 500ms.
-2. **Reacts to the pointer within the first second.** Moving the mouse visibly changes it.
-3. **Is about the subject.** A flow field fits a site about motion; a particle assembly fits one about data.
+### Choose the visual treatment
 
-Strong options, roughly from cheapest to most expensive:
+| Brief | Start from | Art direction | Static or reduced-motion state |
+|---|---|---|---|
+| Bold editorial type | [Type echoes](../templates/type-echo/) | Keep one solid face and a few distinct ink colours. Budget room for the outermost impression. | Show the finished stack. |
+| Print or instrument display | [Dither chart](../templates/dither-chart/) | Put the texture behind the information. Snap the threshold grid to the art and cache it while scrubbing. | Keep the route selector and numeric readout. |
+| Character-based generative image | [ASCII knot](../templates/ascii-knot/) | Build a value ramp with glyphs, then check the silhouette at the final cell size. | Show a single legible pose with a play control. |
+| Optical material | [Glass lens](../templates/glass-lens/) | Put strong edges behind the lens so refraction is visible. Keep text controls on an undistorted layer. | Show the original graphic if the shader fails. |
+| Illustrated feedback | [Comic switch](../templates/comic-switch/) | One short burst can reinforce a change. Clean up every streak and preserve the new switch position. | Show the checked state immediately. |
+| Physical construction | [Exploded lens](../templates/exploded-lens/) | Make the opening direction and relative order of the parts clear. Keep a usable camera angle on narrow screens. | Support direct scrubbing and provide a diagram. |
+
+Find [reference studies](../templates/REFERENCES.md) for these treatments. For continuous hero effects, profile on the target device.
 
 | Effect | Tool | Cost |
 |---|---|---|

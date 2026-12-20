@@ -1,0 +1,51 @@
+{
+  "id": "dither-chart",
+  "title": "Dithered elevation chart",
+  "summary": "Switch routes to morph a two-tone mountain profile. Scrub a fixed distance axis to read elevation.",
+  "category": "data",
+  "group": "canvas",
+  "stack": "Canvas 2D + range input",
+  "libs": [],
+  "useFor": [
+    "route profiles",
+    "scrubbable time series",
+    "retro dashboards"
+  ],
+  "tags": [
+    "dither",
+    "dithering",
+    "bayer",
+    "area",
+    "graph",
+    "scrubber",
+    "pixel",
+    "halftone",
+    "data",
+    "chart",
+    "图表",
+    "数据",
+    "像素",
+    "半调",
+    "网点"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "dither-kit by @grimcodes",
+    "url": "https://www.tripwire.sh/dither-kit",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "settle": 650,
+    "sequence": [
+      {
+        "at": 1.1,
+        "click": "button:nth-child(2)"
+      },
+      {
+        "at": 3.1,
+        "click": "button:first-child"
+      }
+    ],
+    "sweep": ".plot"
+  }
+}

@@ -108,8 +108,12 @@ const PAGE_CSS = `
 .doc { display: grid; grid-template-columns: 232px minmax(0, 1fr) 180px; gap: 48px; max-width: 1320px; margin: 0 auto; padding: 0 24px; }
 .side { position: sticky; top: 60px; align-self: start; height: calc(100vh - 60px); overflow: auto; padding: 28px 4px 40px 0; scrollbar-width: thin; }
 .side input { width: 100%; height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--card); color: var(--ink); font: 14px var(--font); box-shadow: inset 0 0 0 1px var(--line-2); margin-bottom: 18px; }
-.side input::placeholder { color: var(--dim); }
-.side h4 { margin: 20px 0 6px; padding: 0 10px; font-size: 12px; font-weight: 500; color: var(--dim); }
+.side input::placeholder { color: var(--muted); }
+.side h4 { margin: 20px 0 6px; padding: 0 10px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.side [hidden] { display: none; }
+.side #no-results { padding: 0 10px; color: var(--muted); font-size: 14px; }
+.side summary { color: var(--muted); font-size: 13px; font-weight: 500; padding: 10px; margin-top: 8px; cursor: pointer; }
+.side summary:hover { color: var(--ink); }
 .side a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; }
 .side a:hover { color: var(--ink); background: var(--line); }
 .side a[aria-current="page"] { color: var(--ink); background: var(--line); font-weight: 500; }
@@ -176,10 +180,17 @@ pre code { padding: 0; background: none; }
   .doc { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; }
   .side { position: static; height: auto; padding: 16px 0 0; }
   .side .groups { display: none; }
+  .side summary { margin: 0; padding: 11px 2px; }
+  .side input { height: 42px; font-size: 16px; }
+  .side details a { display: inline-block; }
   .ways { grid-template-columns: 1fr; }
   .preview .bar .label { display: none; }
   .title-row { flex-direction: column; }
   .pane iframe { height: min(var(--ph, 560px), 70vh); }
+}
+@media (max-width: 379px) {
+  .preview .bar { padding-inline: 8px; gap: 4px; }
+  .tabs button { padding-inline: 6px; }
 }`;
 
 const PREVIEW_H = { "motion-curves": 760, "svg-spinners": 640, "glow-cards": 640, "jelly-button": 460, "infinite-marquee": 420, "text-scramble": 460,
@@ -196,8 +207,11 @@ export function templatePage(t, all, groups, src, md, lang = "en") {
   const g = groups.find((x) => x.id === t.group);
   const flat = groups.flatMap((gr) => all.filter((x) => x.group === gr.id));
   const i = flat.findIndex((x) => x.id === t.id), prev = flat[i - 1], next = flat[i + 1];
+  const keywords = (x, gr) => [x.id, x.title, x.zh?.title, x.stack, x.category, gr.name, gr.zh?.name,
+    x.summary, x.zh?.summary, ...(x.tags || []), ...(x.useFor || []), ...(x.zh?.useFor || [])].join(" ")
+    .normalize("NFKC").toLowerCase().replace(/[-_/]+/g, " ");
   const side = groups.filter((gr) => gr.count).map((gr) => `<h4>${esc(GN(gr))}</h4>` +
-    all.filter((x) => x.group === gr.id).map((x) => `<a href="${x.id}${sfx}.html"${x.id === t.id ? ' aria-current="page"' : ""} data-name="${esc((x.title + " " + (x.zh?.title || "") + " " + x.stack + " " + (x.tags || []).join(" ")).toLowerCase())}">${esc(T(x))}</a>`).join("")).join("");
+    all.filter((x) => x.group === gr.id).map((x) => `<a href="${x.id}${sfx}.html"${x.id === t.id ? ' aria-current="page"' : ""} data-name="${esc(keywords(x, gr))}">${esc(T(x))}</a>`).join("")).join("");
   const libs = t.libs?.length
     ? `<ul class="deps">${t.libs.map((l) => `<li><span>${esc(l.name)} <span style="color:var(--dim)">${esc(l.version)}</span></span><code title="${esc(l.url)}">${esc(l.url.replace("https://cdn.jsdelivr.net/npm/", "jsdelivr/"))}</code></li>`).join("")}</ul>`
     : `<p>${S.noDeps}</p>`;
@@ -215,11 +229,14 @@ ${head({ title: `${T(t)} · ${GN(g)} ${S.template} · Web Animation Skill`, desc
 <body data-static="true">
 ${nav("../", "templates", lang)}
 <div class="doc">
-  <aside class="side" aria-label="Templates">
+  <aside class="side" aria-label="${S.templates}">
     <input type="search" placeholder="${S.search}" aria-label="${S.search}" id="find">
-    <h4>${S.getStarted}</h4>
-    <a href="../index.html">${S.overview}</a><a href="../templates.html">${S.gallery}</a><a href="${REPO}#install">${S.install}</a><a href="${REPO}/blob/master/spec/motion.md">${S.spec}</a>
+    <details id="guide" open>
+      <summary>${S.getStarted}</summary>
+      <a href="../index.html">${S.overview}</a><a href="../templates.html">${S.gallery}</a><a href="${REPO}#install">${S.install}</a><a href="${REPO}/blob/master/spec/motion.md">${S.spec}</a>
+    </details>
     <div class="groups">${side}</div>
+    <p id="no-results" role="status" hidden>${zh ? "没有匹配的模板" : "No matching templates"}</p>
   </aside>
 
   <main class="main">
@@ -236,20 +253,20 @@ ${nav("../", "templates", lang)}
 
     <section class="preview" id="preview" style="--ph:${PREVIEW_H[t.id] || 560}px">
       <div class="bar">
-        <div class="tabs" role="tablist">
-          <button role="tab" aria-selected="true" data-tab="live">${S.preview}</button>
-          <button role="tab" aria-selected="false" data-tab="code">${S.code}</button>
-          <button role="tab" aria-selected="false" data-tab="prompt">${S.prompt}</button>
+        <div class="tabs" role="tablist" aria-label="${S.templates}">
+          <button role="tab" id="tab-live" aria-selected="true" aria-controls="panel-live" tabindex="0" data-tab="live">${S.preview}</button>
+          <button role="tab" id="tab-code" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-tab="code">${S.code}</button>
+          <button role="tab" id="tab-prompt" aria-selected="false" aria-controls="panel-prompt" tabindex="-1" data-tab="prompt">${S.prompt}</button>
         </div>
         <span class="label">${esc(t.stack)}</span>
         <div class="tools">
           <button class="icon-btn" type="button" data-act="replay" aria-label="${S.replay}">${ICON.replay}</button>
-          <a class="icon-btn" href="../templates/${t.id}/index.html" target="_blank" rel="noopener" aria-label="${S.openFull}">${ICON.open}</a>
+          <a data-full class="icon-btn" href="../templates/${t.id}/index.html" target="_blank" rel="noopener" aria-label="${S.openFull}">${ICON.open}</a>
         </div>
       </div>
-      <div class="pane live" data-pane="live"><iframe src="../templates/${t.id}/index.html?embed" data-src title="${esc(T(t))} · ${S.live}" loading="lazy"></iframe></div>
-      <div class="pane code" data-pane="code" hidden><button class="btn sm copy-in" type="button" data-act="code">${ICON.copy} ${S.copy}</button><pre><code id="src">${esc(src)}</code></pre></div>
-      <div class="pane prompt" data-pane="prompt" hidden><button class="btn sm copy-in" type="button" data-act="prompt">${ICON.copy} ${S.copy}</button><pre id="prompt">${esc(t.promptText)}</pre></div>
+      <div class="pane live" role="tabpanel" id="panel-live" aria-labelledby="tab-live" data-pane="live"><iframe src="../templates/${t.id}/index.html?embed" data-src title="${esc(T(t))} · ${S.live}" loading="lazy"></iframe></div>
+      <div class="pane code" role="tabpanel" id="panel-code" aria-labelledby="tab-code" data-pane="code" hidden><button class="btn sm copy-in" type="button" data-act="code">${ICON.copy} ${S.copy}</button><pre><code id="src">${esc(src)}</code></pre></div>
+      <div class="pane prompt" role="tabpanel" id="panel-prompt" aria-labelledby="tab-prompt" data-pane="prompt" hidden><button class="btn sm copy-in" type="button" data-act="prompt">${ICON.copy} ${S.copy}</button><pre id="prompt">${esc(t.promptText)}</pre></div>
     </section>
 
     <h2 id="use">${S.useIt}</h2>
@@ -285,7 +302,7 @@ ${nav("../", "templates", lang)}
 </div>
 <div class="menu" id="menu" role="menu" hidden>
   <button role="menuitem" type="button" data-act="code">${ICON.copy} ${S.copyCode}</button>
-  <a role="menuitem" href="../templates/${t.id}/index.html" target="_blank" rel="noopener">${ICON.open} ${S.openFull}</a>
+  <a data-full role="menuitem" href="../templates/${t.id}/index.html" target="_blank" rel="noopener">${ICON.open} ${S.openFull}</a>
   <a role="menuitem" href="${REPO}/tree/master/templates/${t.id}">${ICON.gh} ${S.viewGh}</a>
 </div>
 <script src="../assets/site.js"></script>
@@ -294,39 +311,67 @@ ${nav("../", "templates", lang)}
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const frame = $(".pane.live iframe"), menu = $("#menu"), more = $('[data-act="menu"]');
-  // The live preview runs in the page's theme (templates take ?theme=light)
   const base = frame.getAttribute("src");
-  const themed = () => base + (document.documentElement.dataset.theme === "light" ? "&theme=light" : "");
-  frame.src = themed();
-  addEventListener("themechange", () => (frame.src = themed()));
-  // Tabs
-  $$(".tabs [data-tab]").forEach((b) => b.addEventListener("click", () => {
-    $$(".tabs [data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
-  }));
+  function applyTheme() {
+    const light = document.documentElement.dataset.theme === "light";
+    const url = base + (light ? "&theme=light" : "");
+    if (frame.getAttribute("src") !== url) frame.src = url;
+    $$("[data-full]").forEach(a => a.href = base.split("?")[0] + (light ? "?theme=light" : ""));
+  }
+  applyTheme();
+  addEventListener("themechange", applyTheme);
+  const tabs = $$(".tabs [data-tab]");
+  function selectTab(b) {
+    tabs.forEach(x => {
+      x.setAttribute("aria-selected", String(x === b));
+      x.tabIndex = x === b ? 0 : -1;
+    });
+    $$("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
+  }
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => selectTab(b));
+    b.addEventListener("keydown", e => {
+      const next = { Home: 0, End: tabs.length-1, ArrowLeft: (i+tabs.length-1)%tabs.length, ArrowRight: (i+1)%tabs.length }[e.key];
+      if (!Number.isInteger(next)) return;
+      e.preventDefault();
+      selectTab(tabs[next]);
+      tabs[next].focus();
+    });
+  });
+  function closeMenu() { menu.hidden = true; more.setAttribute("aria-expanded", "false"); }
   // Actions
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-act]")?.dataset.act;
     if (a === "prompt") copyText($("#prompt").textContent, "${S.lPrompt}");
     if (a === "code") copyText($("#src").textContent, "${S.lCode}");
-    if (a === "replay") frame.src = frame.src;
+    if (a === "replay") { selectTab(tabs[0]); frame.src = frame.src; }
     if (a === "menu") {
       e.stopPropagation();
-      if (!menu.hidden) { menu.hidden = true; more.setAttribute("aria-expanded", "false"); return; }
+      if (!menu.hidden) { closeMenu(); return; }
       menu.hidden = false; more.setAttribute("aria-expanded", "true");
       const r = more.getBoundingClientRect();
       menu.style.top = r.bottom + 6 + "px"; menu.style.left = Math.max(8, r.right - menu.offsetWidth) + "px";
-    } else if (!menu.contains(e.target)) { menu.hidden = true; more.setAttribute("aria-expanded", "false"); }
+    } else closeMenu();
   });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") menu.hidden = true; });
-  addEventListener("scroll", () => (menu.hidden = true), { passive: true });
+  addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { closeMenu(); more.focus(); } });
+  addEventListener("scroll", closeMenu, { passive: true });
   // Sidebar search: filter the list as you type
   const find = $("#find"), groups = $(".side .groups");
+  const compact = matchMedia("(max-width: 820px)");
+  const collapseGuide = () => { $("#guide").open = !compact.matches; };
+  compact.addEventListener("change", collapseGuide);
+  collapseGuide();
   find.addEventListener("input", () => {
-    const q = find.value.trim().toLowerCase();
+    const q = find.value.trim().normalize("NFKC").toLowerCase().replace(/[-_/]+/g, " ");
+    const words = q.split(/\\s+/).filter(Boolean);
     groups.style.display = q ? "block" : "";
-    groups.querySelectorAll("a").forEach((a) => (a.hidden = q && !a.dataset.name.includes(q)));
-    groups.querySelectorAll("h4").forEach((h) => { let n = h.nextElementSibling, any = false; while (n && n.tagName === "A") { any ||= !n.hidden; n = n.nextElementSibling; } h.hidden = !any; });
+    groups.querySelectorAll("a").forEach(a => { a.hidden = !words.every(w => a.dataset.name.includes(w)); });
+    groups.querySelectorAll("h4").forEach(h => {
+      let n = h.nextElementSibling, any = false;
+      while (n && n.tagName === "A") { any ||= !n.hidden; n = n.nextElementSibling; }
+      h.hidden = !any;
+    });
+    $("#no-results").hidden = !!groups.querySelector("a:not([hidden])");
   });
   // Bring the current template into view inside the sidebar only (scrollIntoView would also scroll the page)
   const cur = $(".side [aria-current]"), side = $(".side");

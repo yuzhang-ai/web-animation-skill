@@ -1,0 +1,59 @@
+{
+  "id": "type-echo",
+  "title": "Kinetic type echoes",
+  "summary": "A word compresses, lifts and settles into a trail of screen-printed outlines. Pick another word to redirect the stack.",
+  "category": "text",
+  "group": "gsap",
+  "stack": "GSAP timeline + SVG text",
+  "libs": [
+    {
+      "name": "gsap",
+      "version": "3.15.1",
+      "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js",
+      "license": "GSAP Standard License (free)"
+    }
+  ],
+  "useFor": [
+    "event identities",
+    "type specimens",
+    "campaign headlines"
+  ],
+  "tags": [
+    "typography",
+    "lettering",
+    "echo",
+    "trails",
+    "outline",
+    "stagger",
+    "poster",
+    "svg",
+    "动态字体",
+    "海报",
+    "叠印"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Antoine Wodniack / Codrops",
+    "url": "https://tympanus.net/codrops/2026/11/10/kinetic-typography-gsap/",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "ready": "#layers[data-engine]",
+    "posterAt": 0.16,
+    "settle": 1300,
+    "sequence": [
+      {
+        "at": 0.6,
+        "click": "button:nth-child(2)"
+      },
+      {
+        "at": 2,
+        "click": "button:nth-child(3)"
+      },
+      {
+        "at": 3.5,
+        "click": "button:first-child"
+      }
+    ]
+  }
+}

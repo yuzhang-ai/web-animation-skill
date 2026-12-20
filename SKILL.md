@@ -1,6 +1,6 @@
 ---
 name: web-animation
-description: Build real-time web animations and motion design from a library of runnable effect templates (glow cards, text reveals, scroll layout morphs, fluid cursor, WebGL globe, ink transitions, spinners, springs) and a motion spec (easing by situation, durations, spring presets, control states) — UI micro-interactions, enter/exit and page transitions, scroll-driven effects, SVG morphing, canvas/vector scenes, particles, 3D, and GIF/MP4 export of web animations. Covers native CSS/WAAPI/View Transitions plus GSAP, Motion (Framer Motion), Anime.js v4, Lottie, Rive, D3, Flubber, Konva, Two.js, Proton, and Three.js, with a brief→build→animate→refine→render workflow, motion tokens, art direction for showcase-grade pages, accessibility, and frame-by-frame verification.
+description: Build real-time web animations and motion design from a library of runnable effect templates (hold to confirm, kinetic type, scroll galleries, rolling prices, dithered charts, ASCII art, fluted glass, exploded products, fluid cursors, spinners, springs) and a motion spec (easing by situation, durations, spring presets, control states) — UI micro-interactions, enter/exit and page transitions, scroll-driven effects, SVG morphing, canvas/vector scenes, particles, 3D, and GIF/MP4 export of web animations. Covers native CSS/WAAPI/View Transitions plus GSAP, Motion (Framer Motion), Anime.js v4, Lottie, Rive, D3, Flubber, Konva, Two.js, Proton, and Three.js, with a brief→build→animate→refine→render workflow, motion tokens, art direction for showcase-grade pages, accessibility, and frame-by-frame verification.
 metadata:
   tags: animation, motion-design, web, css, waapi, view-transitions, gsap, motion, framer-motion, animejs, lottie, rive, d3, flubber, konva, two-js, proton, three-js, particles, gif, accessibility
 ---
@@ -13,24 +13,34 @@ This skill is **not** for rendering a video as the final product (explainers, pr
 
 ## Start from a template
 
-Effects built from a working example come out far better than effects invented from scratch. Before writing an effect:
+Start with the interaction someone needs to perform. Pick the visual style after you know what must remain usable when the motion stops.
 
-1. Read [templates/CATALOG.md](templates/CATALOG.md) and pick the closest template. It lists each one's effect, stack and use.
-2. Read that template's `prompt.md` (what it does, knobs, pitfalls), then its `index.html`. Each is one self-contained page that runs from pinned CDN URLs and has been checked in Chromium (no console errors, no sideways scroll at 390px, a working reduced-motion path).
-3. Copy the code into the project and adapt it: content, colours, timing, framework. Keep the reduced-motion branch and the cleanup.
-4. For timing and easing decisions (enter vs. leave, hard stop vs. overshoot, which spring, how each control state moves), follow [spec/motion.md](spec/motion.md).
+1. Open [the effect index](templates/CATALOG.md#find-an-effect). Narrow by stack only after matching the gesture, visual result and fallback. The [reference notes](templates/REFERENCES.md) connect styles to runnable examples.
+2. Read the chosen folder’s `prompt.md`, `meta.json` and `index.html`. Run the page and try a second input before the first motion finishes. Check the upstream terms before reusing third-party code or assets.
+3. Adapt the content, colours, typography and timing. Keep the semantic controls, reduced-motion branch and cleanup. Replace sample data and any simulated success with actual application state.
+4. Use [spec/motion.md](spec/motion.md) for easing, timing, springs and control states.
 
 No template close enough? Build it with the workflow below, using the rule for the chosen library.
 
 ## Workflow (always)
 
-You can't watch the animation, so follow the loop in [rules/workflow.md](rules/workflow.md):
+Use [the workflow](rules/workflow.md) to check the effect in a running browser. When visual inspection is unavailable, state which checks you could run.
 
 1. **Brief**: write a one-line spec for each moving element (trigger, property, from→to, duration, easing, stagger), plus its reduced-motion version. For a showcase, landing page, or hero that should impress, also set the mood, palette, type, and one signature effect first: see [rules/art-direction.md](rules/art-direction.md).
 2. **Build**: pick the lightest tool (table below). Put durations and easings in motion tokens.
 3. **Animate**: use `transform`/`opacity`, ease-out to enter and ease-in to leave, ≤ 200ms for UI feedback, and make it interruptible.
 4. **Refine**: capture frames at key timestamps (Playwright `page.clock` or `document.getAnimations()`) and look at them. For pages longer than one screen, also do the whole-page scroll pass (covered headers, dead screens, clipping, blank canvases). Check the reduced-motion path and the cost in DevTools Performance.
 5. **Render**: lazy-load heavy libraries and pause loops when off-screen. Export GIF/MP4 when asked ([rules/export.md](rules/export.md)).
+
+## Match a brief
+
+| Requested result | Start with | Verify |
+|---|---|---|
+| A deliberate action with a way out | [Hold to confirm](templates/hold-to-confirm/prompt.md) | Early release, Escape, untimed alternative and undo |
+| Kinetic lettering on a poster | [Type echoes](templates/type-echo/prompt.md) | One readable headline, even mid-switch |
+| A walk through selected work | [Depth gallery](templates/depth-gallery/prompt.md) | Unintercepted scrolling and a readable flat list |
+| A live amount or a scrubbed measurement | [Rolling price](templates/rolling-number/prompt.md) or [dither chart](templates/dither-chart/prompt.md) | The final value after repeated input |
+| A material or construction detail | [Glass lens](templates/glass-lens/prompt.md) or [exploded lens](templates/exploded-lens/prompt.md) | A useful still when WebGL is unavailable |
 
 ## Quick picker
 

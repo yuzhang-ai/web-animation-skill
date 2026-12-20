@@ -49,7 +49,8 @@ items.forEach((el, i) =>
 ```js
 function update() { /* mutate DOM: swap list order, open detail view, change theme… */ }
 
-if (!document.startViewTransition) update();
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+if (reduced.matches || !document.startViewTransition) update();
 else document.startViewTransition(update);
 ```
 
@@ -70,7 +71,9 @@ else document.startViewTransition(update);
 }
 ```
 
-Rules:
+For a [point-origin reveal](../templates/iris-transition/), use the real click coordinates or the focused control’s centre. Wait for [the captured snapshots](https://developer.mozilla.org/en-US/docs/Web/API/ViewTransition/ready) before animating the new pseudo-element. Cancel the effect on a second intent, handle a rejected `ready` promise, and let the latest requested state win. Test rapid pointer input during the overlay. The example covers the whole viewport, so its root click handler is appropriate only for a full-screen control.
+
+Capture rules
 - Each `view-transition-name` must be **unique on the page** at capture time. Otherwise the transition is skipped and an error is thrown.
 - For lists, set names dynamically: `el.style.viewTransitionName = \`item-${id}\``. Newer browsers also accept `view-transition-name: match-element`.
 - In React, update state inside the callback with `flushSync`, or use React's `<ViewTransition>` where available.
@@ -100,6 +103,8 @@ vt.finished.catch(() => {});
 That's all you need for a crossfade between same-origin page loads. Add matching `view-transition-name`s on both pages to get shared-element morphs.
 
 ## Scroll-driven animations (CSS)
+
+The [depth gallery](../templates/depth-gallery/) starts as a readable list. It registers a numeric custom property and drives a sticky stage from its nearest scroller. With N equal-height items, allocate N−1 viewports of travel after the stage. Check the final item, touch scrolling and the static version after changing the order. See [CSS scroll timelines](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations).
 
 ```css
 @keyframes reveal { from { opacity: 0; translate: 0 32px; } to { opacity: 1; translate: 0 0; } }

@@ -1,0 +1,171 @@
+<!doctype html>
+<!--
+  Template: spring-dock
+  Stack: Motion springValue + SVG
+  Inspiration: Build UI, Magnified Dock (https://buildui.com/recipes/magnified-dock). Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring record dock</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #211e1d; --slot: clamp(44px, min(14vw, 11svh), 105px); --sleeve: min(60vw, 46svh, 470px); }
+  .light { --bg: #f0e9db; }
+  body { min-height: 100svh; display: grid; align-items: center; overflow-x: clip; }
+  main { display: grid; justify-items: center; gap: min(10svh, 15vw); padding: 22px 0; }
+  .album { width: var(--sleeve); aspect-ratio: 1; position: relative; transform: translateX(-12%); }
+  #cover, .record { position: absolute; inset: 0; box-shadow: 1px 12px 24px -8px #08070160, 0 2px 3px #0003; }
+  .record { inset: 1.5%; transform: translateX(29%); border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 1px, #fff1 1px 1.7px, #0003 1.7px 3px),
+      conic-gradient(from -35deg, #111, #363535 27deg, #111 50deg, #111 111deg, #504c4b 148deg, #111 172deg, #141414 270deg, #363535, #111);
+    border: 1px solid #454341; }
+  .record::after { content: ""; position: absolute; inset: 31%; border-radius: 50%; background: radial-gradient(circle, #000 4%, var(--label, coral) 5%); }
+  #cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, #0004, #fff2 .6%, transparent .9%, #fff3 2%, transparent 5%, transparent 98%, #0002); }
+  svg { display: block; width: 100%; height: 100%; }
+  h1 { margin: 3svh 0 0; text-align: center; font-size: clamp(18px, 3svh, 30px); letter-spacing: -.03em; font-weight: 510; }
+  nav { display: flex; justify-content: center; width: max-content; }
+  button { border: 0; padding: 0; position: relative; width: var(--slot); height: var(--slot); background: transparent; touch-action: manipulation; }
+  .mini { display: block; width: 86%; aspect-ratio: 1; margin: auto; overflow: hidden; border-radius: 14%;
+    box-shadow: 0 3px 9px #0c09083b; transform-origin: 50% 100%; }
+  .mini::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px #fff3; border-radius: inherit; }
+  button[aria-pressed="true"]::after { content: ""; position: absolute; bottom: -7px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  button:focus-visible { outline: 0; }
+  button:focus-visible .mini { outline: 2px solid var(--ink); outline-offset: 3px; }
+  @media (max-height: 430px) { main { gap: 6svh; padding: 12px 0; } }
+</style>
+</head>
+<body>
+<main>
+  <section aria-label="Selected sleeve">
+    <div class="album" aria-hidden="true">
+      <div class="record"></div>
+      <div id="cover"></div>
+    </div>
+    <h1 aria-live="polite">Phase Shift</h1>
+  </section>
+  <nav aria-label="Select a record sleeve"></nav>
+</main>
+<script type="module">
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const dock = document.querySelector("nav");
+const cover = document.querySelector("#cover");
+const record = document.querySelector(".record");
+const title = document.querySelector("h1");
+const repeat = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
+const sleeves = [
+  ["In Bloom", "#ec9ac9", "#6d143f", repeat(16, i =>
+    '<ellipse cx="150" cy="103" rx="17" ry="71" transform="rotate(' + i*22.5 + ' 150 150)"/>') +
+    '<circle cx="150" cy="150" r="39" fill="#ff903b"/>'],
+  ["Low Tide", "#163baf", "#a9dfef", repeat(10, i =>
+    '<path transform="translate(0 ' + (i*24+16) + ')" d="M-10 8Q70 -25 150 20T310 8V19Q230 62 150 31T-10 19Z"/>')],
+  ["Phase Shift", "#ff592c", "#251919", repeat(13, i =>
+    '<ellipse cx="150" cy="150" rx="124" ry="54" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(' + i*13.85 + ' 150 150)"/>') +
+    '<circle cx="150" cy="150" r="29" fill="#fff3cd"/>'],
+  ["Halflight", "#f3edda", "#e6381b", '<circle cx="114" cy="112" r="92"/><circle cx="186" cy="188" r="92" fill="#0b4762"/>' +
+    repeat(8, i => '<rect x="0" y="' + (i*12+106) + '" width="300" height="5" fill="#f3edda"/>')],
+  ["North Exit", "#c7eb85", "#144634", repeat(9, i =>
+    '<path transform="translate(' + (i * 39 - 17) + ' 0)" d="M0 300V' + (230-i*26) + 'l31 -21V300Z"/>')]
+];
+function art([, paper, ink, shapes]) {
+  return '<svg viewBox="0 0 300 300" aria-hidden="true" style="background:' + paper + ';color:' + ink +
+    '"><g fill="currentColor">' + shapes + '</g></svg>';
+}
+let active = -1;
+function choose(i) {
+  if (active === i) return;
+  const entered = active < 0;
+  active = i;
+  title.textContent = sleeves[i][0];
+  record.style.setProperty("--label", sleeves[i][1]);
+  cover.innerHTML = art(sleeves[i]);
+  keys.forEach((key, j) => key.setAttribute("aria-pressed", j === i));
+  record.getAnimations().forEach(a => a.cancel());
+  if (!entered && !reduce.matches) {
+    record.animate([{ transform: "translateX(2%) rotate(-28deg)" }, { transform: "translateX(29%) rotate(0deg)" }],
+      { duration: 510, easing: "cubic-bezier(.18,.8,.22,1)" });
+  }
+}
+
+const keys = sleeves.map((item, i) => {
+  const key = document.createElement("button");
+  key.setAttribute("aria-label", item[0]);
+  key.innerHTML = '<span class="mini">' + art(item) + '</span>';
+  key.addEventListener("click", () => choose(i));
+  key.addEventListener("focus", () => { if (key.matches(":focus-visible")) target(i); });
+  dock.append(key);
+  return key;
+});
+const icons = keys.map(key => key.firstChild);
+let springs, pointer = -10;
+const weights = keys.map(() => 0);
+
+function layout() {
+  // Button rectangles stay fixed. Only the artwork follows the springs.
+  const growth = weights.map(w => w * .68);
+  let offset = -growth.reduce((a, b) => a + b, 0) / 2;
+  icons.forEach((icon, i) => {
+    const x = offset + growth[i] / 2;
+    icon.style.transform = "translateX(" + x*100 + "%) scale(" + (1+growth[i]) + ")";
+    offset += growth[i];
+  });
+}
+
+function target(x) {
+  pointer = x;
+  keys.forEach((key, i) => {
+    const distance = Math.min(1, Math.abs(i-x)/1.58);
+    const amount = reduce.matches ? 0 : (1 + Math.cos(distance * Math.PI)) / 2;
+    if (springs && !reduce.matches) springs[i].set(amount);
+    else {
+      springs?.[i].jump(0);
+      weights[i] = amount;
+    }
+  });
+  layout();
+}
+
+dock.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  const box = dock.getBoundingClientRect();
+  target((e.clientX - box.left) / box.width * keys.length - .5);
+});
+dock.addEventListener("pointerleave", () => target(-10));
+dock.addEventListener("focusout", e => { if (!dock.contains(e.relatedTarget)) target(-10); });
+reduce.addEventListener("change", () => {
+  record.getAnimations().forEach(a => a.cancel());
+  target(pointer);
+});
+choose(2);
+layout();
+
+try {
+  const { springValue } = await import("https://cdn.jsdelivr.net/npm/motion@14.9.0/+esm");
+  springs = weights.map((weight, i) => {
+    const spring = springValue(weight, { stiffness: 390, damping: 24, mass: .72 });
+    spring.on("change", value => { weights[i] = value; layout(); });
+    return spring;
+  });
+  dock.dataset.engine = "motion";
+  target(pointer);
+} catch {
+  // The selection and direct magnification also work without the CDN.
+}
+</script>
+</body>
+</html>

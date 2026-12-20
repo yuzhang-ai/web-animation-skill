@@ -1,0 +1,53 @@
+{
+  "id": "glass-lens",
+  "title": "Fluted glass lens",
+  "summary": "Move a ribbed, clear or prismatic lens over waves or dunes. Change the print and keep the same lens.",
+  "category": "hover",
+  "group": "webgl",
+  "stack": "WebGL 2 + Canvas 2D",
+  "libs": [],
+  "useFor": [
+    "poster interactions",
+    "material selectors",
+    "editorial hover details"
+  ],
+  "tags": [
+    "glass",
+    "fluted",
+    "ripple",
+    "refraction",
+    "prism",
+    "chromatic aberration",
+    "webgl",
+    "shader",
+    "lens",
+    "tide",
+    "dune",
+    "poster",
+    "海报",
+    "海浪",
+    "沙丘",
+    "液态玻璃",
+    "折射",
+    "材质",
+    "棱镜",
+    "长虹玻璃",
+    "色散"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Paper Shaders, fluted glass",
+    "url": "https://shaders.paper.design/fluted-glass",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "ready": "#lens",
+    "settle": 760,
+    "posterAt": 0.55,
+    "sweep": "#position",
+    "sequence": [
+      { "at": 1.7, "click": "#swap" },
+      { "at": 3.85, "click": "#swap" }
+    ]
+  }
+}

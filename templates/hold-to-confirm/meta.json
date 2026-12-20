@@ -1,0 +1,59 @@
+{
+  "id": "hold-to-confirm",
+  "title": "Hold to confirm",
+  "summary": "Hold for a second and release to archive a sample draft. Drag away to cancel, or use a two-step confirmation without a timer.",
+  "category": "button",
+  "group": "native",
+  "stack": "Pointer Events + CSS",
+  "libs": [],
+  "useFor": [
+    "reversible bulk actions",
+    "archive confirmations",
+    "touch and keyboard controls"
+  ],
+  "tags": [
+    "hold",
+    "duration",
+    "archive",
+    "cancel",
+    "undo",
+    "intent",
+    "confirm",
+    "button",
+    "长按",
+    "取消",
+    "撤回"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Evil Buttons",
+    "url": "https://www.evilbuttons.com/",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "posterAt": 1.52,
+    "settle": 650,
+    "sequence": [
+      {
+        "at": 0.24,
+        "down": "#hold"
+      },
+      {
+        "at": 0.63,
+        "up": true
+      },
+      {
+        "at": 1.05,
+        "down": "#hold"
+      },
+      {
+        "at": 2.42,
+        "up": true
+      },
+      {
+        "at": 3.62,
+        "click": "#hold"
+      }
+    ]
+  }
+}

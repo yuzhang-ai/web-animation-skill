@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Template: type-echo
+  Stack: GSAP timeline + SVG text
+  Inspiration: Antoine Wodniack / Codrops (https://tympanus.net/codrops/2026/11/10/kinetic-typography-gsap/). Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kinetic type echoes</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #150f18; --ink: #fff1ca; --hot: #ff4a28; --warm: #ffac16; }
+  .light { --bg: #ffe8b9; --ink: #261524; --hot: #e52c12; --warm: #ff830c; }
+  main { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 3vmin; overflow: hidden; }
+  .press { margin: 0; width: min(98vw, 151svh); overflow: clip; }
+  svg { width: 100%; display: block; overflow: visible; }
+  text { font: 1000 308px Arial, sans-serif; letter-spacing: -.065em; stroke-linejoin: round; stroke-width: 4; }
+  .options { display: flex; gap: 8px; }
+  button { min-height: 46px; min-width: min(23vw, 100px); border: 1px solid color-mix(in srgb, var(--ink) 48%, transparent);
+    border-radius: 40px; background: transparent; text-transform: uppercase; font: bold clamp(12px, 1.2vw, 16px) Arial; letter-spacing: .04em; }
+  button:hover { border-color: var(--ink); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  button:focus-visible { outline-color: var(--ink); }
+  h1 { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-aspect-ratio: 1/1) { svg { height: 52svh; } main { gap: 6vmin; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 aria-live="polite">Echo</h1>
+  <div class="press" aria-hidden="true">
+    <svg viewBox="0 0 1120 575" preserveAspectRatio="none">
+      <g id="layers"><text x="54" y="404" textLength="995" lengthAdjust="spacingAndGlyphs" fill="var(--ink)">ECHO</text></g>
+    </svg>
+  </div>
+  <div class="options" role="group" aria-label="Replay a word">
+    <button aria-pressed="true">Echo</button>
+    <button aria-pressed="false">Wave</button>
+    <button aria-pressed="false">Form</button>
+  </div>
+</main>
+<script>
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const buttons = [...document.querySelectorAll("button")];
+const layers = document.querySelector("#layers");
+const heading = document.querySelector("h1");
+const master = layers.firstElementChild;
+const count = 10;
+const copies = Array.from({ length: count }, (_, i) => {
+  const text = master.cloneNode();
+  const color = i === count - 1 ? "var(--ink)" : i < 5 ? "var(--hot)" : "var(--warm)";
+  text.setAttribute("stroke", color);
+  text.setAttribute("fill", i === count - 1 ? color : "var(--bg)");
+  text.setAttribute("stroke-width", i === count - 1 ? 6 : 3);
+  return text;
+});
+layers.replaceChildren(...copies);
+let current = 0, timeline;
+
+function typeset(index, play = true) {
+  timeline?.kill();
+  current = index;
+  const word = buttons[index].textContent;
+  heading.textContent = word;
+  buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === index));
+  timeline = play && !reduce.matches && window.gsap ? gsap.timeline() : null;
+  copies.forEach((text, i) => {
+    const depth = 1 - i / (count - 1);
+    const phase = [depth, Math.sin(depth * Math.PI * .96), -depth][index];
+    const ink = { offset: 0, squeeze: 0 };
+    text.textContent = word.toUpperCase();
+    function draw() {
+      const x = (depth - .5) * [54, -95, 90][index];
+      const y = (depth - .5) * 257 + ink.offset;
+      const shear = [-11, 0, 10][index] + phase * 7;
+      text.setAttribute("transform", "translate(" + (560+x) + " " + (290+y) + ") skewX(" + shear + ") scale(1 " + (1-ink.squeeze) + ") translate(-560 -290)");
+    }
+    draw();
+    timeline?.fromTo(ink, { offset: 135, squeeze: .86 },
+      { offset: 0, squeeze: 0, ease: "back.out(1.35)", duration: .64, onUpdate: draw }, i * .048);
+  });
+}
+
+buttons.forEach((b, i) => b.addEventListener("click", () => typeset(i)));
+reduce.addEventListener("change", () => typeset(current, false));
+typeset(0, false);
+window.addEventListener("load", () => {
+  if (window.gsap) layers.dataset.engine = "gsap";
+  typeset(current);
+}, { once: true });
+</script>
+</body>
+</html>

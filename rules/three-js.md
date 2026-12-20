@@ -119,9 +119,13 @@ await renderer.init();
 
 Use it for compute-heavy scenes (GPU particles, simulations). Plain WebGLRenderer is still fine for most product and hero scenes.
 
-## Animating with tween libraries
+## Exploded products and tween libraries
 
-Three.js objects are plain JS objects, so GSAP / Anime.js / Motion can tween them directly:
+The [camera lens](../templates/exploded-lens/) separates five groups along a common local axis. Store each assembled position once. Compute every frame from that rest pose plus a separation value to avoid cumulative drift. Fit the camera to the projected assembly at the current angle. Render on user input, resize, animation ticks and context restoration. Show an accessible diagram until a renderer is ready.
+
+For existing [Motion](https://motion.dev/docs/three) projects with the adapter available, import `animate` from `motion` and `threeEffect` from `motion/three`, then call `animate.addEffect(threeEffect)` once. [Anime.js](animejs.md) has its own adapter. Use one writer per property and one render loop for the scene.
+
+GSAP can tween numeric object properties directly.
 
 ```js
 gsap.to(mesh.position, { y: 1, duration: 1, ease: "power2.out" });

@@ -17,6 +17,37 @@
   const nav = document.querySelector(".nav");
   if (nav) { const f = () => nav.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", f, { passive: true }); f(); }
 
+  // Only attach video sources on demand. A still is enough while paused.
+  window.previewPlayer = (button, sync) => {
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
+    let paused = mq.matches;
+    function label() {
+      const zh = root.lang === "zh-CN";
+      const text = paused ? (zh ? "播放预览" : "Play previews") : (zh ? "暂停预览" : "Pause previews");
+      button.setAttribute("aria-label", text);
+      button.title = text;
+      button.dataset.paused = String(paused);
+    }
+    label();
+    addEventListener("langchange", label);
+    button.addEventListener("click", () => { paused = !paused; label(); sync(); });
+    mq.addEventListener("change", e => { paused = e.matches; label(); sync(); });
+    document.addEventListener("visibilitychange", sync);
+    return {
+      get playing() { return !paused && !document.hidden; },
+      update(video, visible, near = visible) {
+        const base = `templates/${video.dataset.id}/preview${root.dataset.theme === "light" ? "-light" : ""}`;
+        if (near && video.getAttribute("poster") !== base + ".jpg") {
+          video.poster = base + ".jpg";
+          if (video.hasAttribute("src")) { video.removeAttribute("src"); video.load(); }
+        }
+        if (!visible || !this.playing) { video.pause(); return; }
+        if (!video.hasAttribute("src")) video.src = base + ".mp4";
+        if (video.paused) video.play().catch(() => { /* leave the poster visible */ });
+      },
+    };
+  };
+
   let toast;
   window.say = (msg) => {
     toast ??= Object.assign(document.body.appendChild(document.createElement("div")), { className: "toast", role: "status" });

@@ -1,0 +1,37 @@
+{
+  "id": "ascii-knot",
+  "title": "ASCII knot",
+  "summary": "Rotate a trefoil or cinquefoil made of characters. The frontmost strand wins each cell, with glyph density driven by light.",
+  "category": "3d",
+  "group": "canvas",
+  "stack": "Canvas 2D + depth buffer",
+  "libs": [],
+  "useFor": [
+    "terminal-style heroes",
+    "creative coding studies",
+    "type-led 3D graphics"
+  ],
+  "tags": [
+    "ascii",
+    "knot",
+    "terminal",
+    "monospace",
+    "z-buffer",
+    "rotation",
+    "character",
+    "字符画",
+    "等宽",
+    "三维",
+    "终端",
+    "绳结"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Andreas Gysin",
+    "url": "https://x.com/andreasgysin/status/2124343681201152078",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "settle": 500
+  }
+}

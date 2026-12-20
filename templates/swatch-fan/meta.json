@@ -1,0 +1,66 @@
+{
+  "id": "swatch-fan",
+  "title": "Hinged swatch fan",
+  "summary": "Seven paint chips swing around one pin. Open a palette, select a swatch and read its hex value.",
+  "category": "app",
+  "group": "anime",
+  "stack": "Anime.js v4 + CSS transforms",
+  "libs": [
+    {
+      "name": "animejs",
+      "version": "4.5.0",
+      "url": "https://cdn.jsdelivr.net/npm/animejs@4.5.0/+esm",
+      "license": "MIT"
+    }
+  ],
+  "useFor": [
+    "colour pickers",
+    "material samples",
+    "layered menus"
+  ],
+  "tags": [
+    "palette",
+    "fan",
+    "cards",
+    "stagger",
+    "selector",
+    "配色",
+    "扇形",
+    "色卡",
+    "选择器",
+    "错峰"
+  ],
+  "source": {
+    "mode": "original",
+    "author": "web-animation-skill",
+    "url": "https://github.com/yuzhang-ai/web-animation-skill",
+    "license": "MIT"
+  },
+  "check": {
+    "ready": "#fan[data-engine]",
+    "posterAt": 0.12,
+    "settle": 950,
+    "sequence": [
+      {
+        "at": 0.55,
+        "click": "#fold"
+      },
+      {
+        "at": 1.5,
+        "click": "#next"
+      },
+      {
+        "at": 2.55,
+        "click": ".swatch:nth-child(2) button"
+      },
+      {
+        "at": 3.4,
+        "click": "#next"
+      },
+      {
+        "at": 4.2,
+        "click": "#next"
+      }
+    ]
+  }
+}

@@ -1,0 +1,244 @@
+<!doctype html>
+<!--
+  Template: depth-gallery
+  Stack: CSS scroll timelines + SVG
+  Inspiration: Codrops / Depth Scroll Effects (https://tympanus.net/Demos/DepthScrollEffects/index.html). Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depth scroll gallery</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #151718; --ink: #f0eee8; --rail: #fff2; --art: min(42vw, 55svh); }
+  .light { --bg: #ece9e2; --ink: #2a2828; --rail: #1009152b; }
+  #walk { height: calc(100svh - 78px); overflow-y: auto; overflow-x: hidden; scroll-snap-type: y proximity;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  #walk:focus-visible { outline-offset: -5px; }
+  .stage { height: 100%; }
+  figure { width: 100%; margin: 0; height: 100%; display: grid; place-items: center; scroll-snap-align: start; }
+  svg { display: block; width: min(78vw, 54svh); box-shadow: 0 18px 34px -16px #06040844; }
+  figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .space, .rails { display: none; }
+  footer { height: 78px; display: flex; justify-content: center; align-items: center; gap: clamp(8px, 4vw, 64px); }
+  output { min-width: min(48vw, 230px); font: 500 clamp(14px, 1.5vw, 21px)/1.2 system-ui; text-align: center; }
+  button { border-radius: 100%; border: 1px solid var(--rail); width: 48px; height: 48px; background: transparent; font-size: 20px; }
+  button:hover { border-color: var(--ink); }
+  @property --progress { syntax: "<number>"; inherits: true; initial-value: 0; }
+  @keyframes journey { from { --progress: 0; } to { --progress: 4; } }
+  @supports (animation-timeline: scroll()) and (transform: translateZ(calc(2 * 1px))) {
+    @media (prefers-reduced-motion: no-preference) {
+      .depth .stage { position: sticky; top: 0; display: grid; place-items: center; overflow: clip;
+        --lens: max(78vw, 760px); perspective: var(--lens); perspective-origin: 50% 49%;
+        animation: journey auto linear both; animation-timeline: scroll(nearest block); }
+      .depth .space { display: block; height: 400%; background: transparent; pointer-events: none; }
+      .depth figure { --distance: calc(var(--progress) - var(--i)); position: absolute; width: var(--art); height: auto;
+        transform: translate3d(calc(var(--side) * 24vw), 0, calc(var(--distance) * var(--lens) * .94));
+        opacity: clamp(0, min(1.32 + var(--distance)*.34, 2 - var(--distance)*2.4), 1);
+        z-index: calc(5 - var(--i)); scroll-snap-align: none; }
+      .depth svg { width: 100%; }
+      .depth .rails { display: block; position: absolute; width: 100%; height: 100%; pointer-events: none; box-shadow: none; color: var(--rail); }
+      @media (max-aspect-ratio: 4/5) {
+        :root { --art: min(55vw, 53svh); }
+        .depth figure { transform: translate3d(calc(var(--side) * 19vw), 0, calc(var(--distance) * var(--lens) * .94)); }
+      }
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="walk" role="region" aria-label="Form studies. Scroll or use the arrow buttons." tabindex="0">
+    <div class="stage">
+      <svg class="rails" aria-hidden="true" viewBox="0 0 1000 700" preserveAspectRatio="none" fill="none" stroke="currentColor">
+        <path d="M0 0 500 350 1000 0M0 700 500 350 1000 700M0 350H1000M500 0V700" stroke-dasharray="2 6"/>
+        <path d="M55 39H945V661H55ZM250 175H750V525H250ZM370 259H630V441H370ZM435 304H565V396H435Z"/>
+      </svg>
+      <figure style="--i: 0; --side: -1">
+        <svg role="img" aria-label="A black spiral of ellipses on orange" viewBox="0 0 400 500" style="background:#ff5215;color:#151719" fill="currentColor">
+          <text x="23" y="64" font-family="Arial,sans-serif" font-size="57" letter-spacing="-3.4" font-weight="bold">Orbit</text>
+          <path d="M26 77H374M26 457H374" stroke="currentColor" stroke-width="2"/>
+          <ellipse cx="200" cy="274" rx="169" ry="42" transform="rotate(0 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="46" transform="rotate(12 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="50" transform="rotate(24 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="54" transform="rotate(36 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="58" transform="rotate(48 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="62" transform="rotate(60 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="66" transform="rotate(72 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="70" transform="rotate(84 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="74" transform="rotate(96 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="78" transform="rotate(108 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="82" transform="rotate(120 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="86" transform="rotate(132 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="90" transform="rotate(144 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="94" transform="rotate(156 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <ellipse cx="200" cy="274" rx="169" ry="98" transform="rotate(168 200 274)" fill="none" stroke="currentColor" stroke-width="4"/>
+          <text x="26" y="484" font-family="monospace" font-size="15" letter-spacing="1.2">FORM STUDIES</text>
+          <text x="374" y="484" text-anchor="end" font-family="monospace" font-size="15">01 / 05</text>
+        </svg>
+        <figcaption>Orbit</figcaption>
+      </figure>
+      <figure style="--i: 1; --side: 1">
+        <svg role="img" aria-label="Cobalt disks with pale lunar phases" viewBox="0 0 400 500" style="background:#ecd993;color:#203bea" fill="currentColor">
+          <text x="23" y="64" font-family="Arial,sans-serif" font-size="57" letter-spacing="-3.4" font-weight="bold">Phase</text>
+          <path d="M26 77H374M26 457H374" stroke="currentColor" stroke-width="2"/>
+          <circle cx="80" cy="152" r="55"/><circle cx="80" cy="152" r="44" fill="#ecd993"/>
+          <circle cx="200" cy="152" r="55"/><circle cx="200" cy="152" r="33" fill="#ecd993"/>
+          <circle cx="320" cy="152" r="55"/><circle cx="320" cy="152" r="22" fill="#ecd993"/>
+          <circle cx="80" cy="272" r="55"/><circle cx="80" cy="272" r="11" fill="#ecd993"/>
+          <circle cx="200" cy="272" r="55"/><circle cx="200" cy="272" r="0" fill="#ecd993"/>
+          <circle cx="320" cy="272" r="55"/><circle cx="320" cy="272" r="11" fill="#ecd993"/>
+          <circle cx="80" cy="392" r="55"/><circle cx="80" cy="392" r="22" fill="#ecd993"/>
+          <circle cx="200" cy="392" r="55"/><circle cx="200" cy="392" r="33" fill="#ecd993"/>
+          <circle cx="320" cy="392" r="55"/><circle cx="320" cy="392" r="44" fill="#ecd993"/>
+          <text x="26" y="484" font-family="monospace" font-size="15" letter-spacing="1.2">FORM STUDIES</text>
+          <text x="374" y="484" text-anchor="end" font-family="monospace" font-size="15">02 / 05</text>
+        </svg>
+        <figcaption>Phase</figcaption>
+      </figure>
+      <figure style="--i: 2; --side: -1">
+        <svg role="img" aria-label="A cascading wave of green stripes" viewBox="0 0 400 500" style="background:#142219;color:#bdeb68" fill="currentColor">
+          <text x="23" y="64" font-family="Arial,sans-serif" font-size="57" letter-spacing="-3.4" font-weight="bold">Frequency</text>
+          <path d="M26 77H374M26 457H374" stroke="currentColor" stroke-width="2"/>
+          <path d="M28 106q86 -72 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 118q86 -62 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 130q86 -52 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 142q86 -42 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 154q86 -32 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 166q86 -22 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 178q86 -12 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 190q86 -2 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 202q86 8 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 214q86 18 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 226q86 28 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 238q86 38 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 250q86 48 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 262q86 58 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 274q86 68 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 286q86 78 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 298q86 88 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 310q86 98 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 322q86 108 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <path d="M28 334q86 118 172 36t172 36" fill="none" stroke="currentColor" stroke-width="8"/>
+          <text x="26" y="484" font-family="monospace" font-size="15" letter-spacing="1.2">FORM STUDIES</text>
+          <text x="374" y="484" text-anchor="end" font-family="monospace" font-size="15">03 / 05</text>
+        </svg>
+        <figcaption>Frequency</figcaption>
+      </figure>
+      <figure style="--i: 3; --side: 1">
+        <svg role="img" aria-label="A radial ink bloom on lavender" viewBox="0 0 400 500" style="background:#d6c3ff;color:#38144e" fill="currentColor">
+          <text x="23" y="64" font-family="Arial,sans-serif" font-size="57" letter-spacing="-3.4" font-weight="bold">Inhale</text>
+          <path d="M26 77H374M26 457H374" stroke="currentColor" stroke-width="2"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(0 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(15 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(30 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(45 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(60 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(75 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(90 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(105 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(120 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(135 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(150 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(165 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(180 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(195 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(210 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(225 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(240 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(255 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(270 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(285 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(300 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(315 200 270)"/>
+          <ellipse cx="200" cy="184" rx="11" ry="83" transform="rotate(330 200 270)"/>
+          <ellipse cx="200" cy="184" rx="18" ry="83" transform="rotate(345 200 270)"/>
+          <text x="26" y="484" font-family="monospace" font-size="15" letter-spacing="1.2">FORM STUDIES</text>
+          <text x="374" y="484" text-anchor="end" font-family="monospace" font-size="15">04 / 05</text>
+        </svg>
+        <figcaption>Inhale</figcaption>
+      </figure>
+      <figure style="--i: 4; --side: -1">
+        <svg role="img" aria-label="A crimson grid of mirroring half circles" viewBox="0 0 400 500" style="background:#971220;color:#ffecd5" fill="currentColor">
+          <text x="23" y="64" font-family="Arial,sans-serif" font-size="57" letter-spacing="-3.4" font-weight="bold">Reflex</text>
+          <path d="M26 77H374M26 457H374" stroke="currentColor" stroke-width="2"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(88 102) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(200 102) rotate(270 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(312 102) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(88 188) rotate(270 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(200 188) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(312 188) rotate(270 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(88 274) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(200 274) rotate(270 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(312 274) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(88 360) rotate(270 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(200 360) rotate(90 0 56)"/>
+          <path d="M0 0a56 56 0 1 1 0 112z" transform="translate(312 360) rotate(270 0 56)"/>
+          <text x="26" y="484" font-family="monospace" font-size="15" letter-spacing="1.2">FORM STUDIES</text>
+          <text x="374" y="484" text-anchor="end" font-family="monospace" font-size="15">05 / 05</text>
+        </svg>
+        <figcaption>Reflex</figcaption>
+      </figure>
+    </div>
+    <div class="space" aria-hidden="true"></div>
+  </div>
+  <footer>
+    <button id="prev" aria-label="Previous print">←</button>
+    <output aria-atomic="true">01 / 05 · Orbit</output>
+    <button id="next" aria-label="Next print">→</button>
+  </footer>
+</main>
+<script>
+const walk = document.querySelector("#walk");
+const output = document.querySelector("output");
+const prints = [...walk.querySelectorAll("figcaption")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+if ("registerProperty" in CSS && CSS.supports("animation-timeline: scroll()")) walk.classList.add("depth");
+let current = -1;
+let destination;
+
+function update() {
+  const page = Math.max(0, Math.min(prints.length - 1, Math.round(walk.scrollTop / walk.clientHeight)));
+  if (page === current) return;
+  current = page;
+  const number = n => String(n).padStart(2, "0");
+  output.textContent = number(page + 1) + " / " + number(prints.length) + " · " + prints[page].textContent;
+}
+function go(index) {
+  destination = (index + prints.length) % prints.length;
+  walk.scrollTo({ top: destination * walk.clientHeight, behavior: reduce.matches ? "instant" : "smooth" });
+}
+function step(offset) { go((destination ?? current) + offset); }
+document.querySelector("#prev").onclick = () => step(-1);
+document.querySelector("#next").onclick = () => step(1);
+walk.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    step(e.key === "ArrowRight" ? 1 : -1);
+  }
+});
+walk.addEventListener("scroll", update, { passive: true });
+for (const event of ["wheel", "pointerdown", "scrollend"]) {
+  walk.addEventListener(event, () => { destination = undefined; }, { passive: true });
+}
+window.addEventListener("resize", () => { walk.scrollTop = current * walk.clientHeight; });
+reduce.addEventListener("change", () => { walk.scrollTop = current * walk.clientHeight; });
+update();
+</script>
+</body>
+</html>

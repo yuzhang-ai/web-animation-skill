@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Web Animation Skill">
 <meta property="og:title" content="Templates · Web Animation Skill">
-<meta property="og:description" content="29 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
+<meta property="og:description" content="41 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
 <meta property="og:url" content="https://yuzhang-ai.github.io/web-animation-skill/templates.html">
 <meta property="og:image" content="https://yuzhang-ai.github.io/web-animation-skill/media/hero.jpg">
 <meta property="og:image:width" content="1280">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Web Animation Skill: headline and a camera touring live template previews">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Templates · Web Animation Skill">
-<meta name="twitter:description" content="29 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
+<meta name="twitter:description" content="41 live web animation templates across 11 libraries, each with a prompt, the code and the rules to adapt it.">
 <meta name="twitter:image" content="https://yuzhang-ai.github.io/web-animation-skill/media/hero.jpg">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230b0c0e%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22%23d7ff5a%22/%3E%3C/svg%3E">
@@ -27,30 +27,65 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <style>
-.head { padding: 64px 0 28px; }
-.head h1 { margin: 0; font: 600 clamp(36px, 5vw, 56px)/1.02 var(--font); letter-spacing: -.045em; }
-.head p { margin: 14px 0 0; max-width: 36em; color: var(--muted); font-size: 17px; }
-.filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; }
-.filters button { height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 500 14px var(--font); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: color .2s, background .2s, box-shadow .2s; }
-.filters button:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.head { padding: 54px 0 30px; display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.head h1 { margin: 0; font: 600 clamp(38px, 5vw, 56px)/1.02 var(--font); letter-spacing: -.045em; }
+.head p { margin: 13px 0 0; color: var(--muted); font-size: 17px; }
+.head a { flex: none; font-size: 14px; color: var(--muted); text-underline-offset: 4px; }
+.head a:hover { color: var(--ink); }
+.tools { display: flex; align-items: center; gap: 10px; }
+.search, .tools select, .tools button { min-height: 46px; color: var(--ink); background: var(--bg-2); border: 1px solid var(--line-2);
+  font: 500 15px var(--font); border-radius: 12px; }
+.search { padding: 0 14px; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.search svg { color: var(--muted); flex: none; }
+.search:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.search input { width: 100%; min-width: 0; color: inherit; font: 400 16px var(--font); background: none; outline: none; padding: 0; border: 0; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.tools select { padding: 0 12px; min-width: 16em; cursor: pointer; }
+.tools button { display: grid; place-items: center; width: 46px; flex: none; cursor: pointer; }
+.tools button:hover, .tools select:hover { border-color: var(--muted); }
+.result-bar { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin: 18px 0 25px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 500 14px var(--font); cursor: pointer; transition: color .2s, background .2s; }
+.filters button:hover { color: var(--ink); background: var(--card-2); }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#matches { color: var(--muted); font: 13px var(--mono); white-space: nowrap; }
+.empty { padding: 10vh 16px; text-align: center; background: var(--bg-2); border-radius: var(--radius); }
+.empty p { font-size: 18px; }
+.empty button { padding: 10px 20px; border-radius: 9px; border: 0; background: var(--ink); color: var(--bg); font: 500 15px var(--font); cursor: pointer; }
 
-/* gallery: big live previews, the name appears on hover */
-.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.item { position: relative; display: block; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 10; background: #0e0f12; text-decoration: none; color: #eeece6;
-        box-shadow: 0 0 0 1px var(--line); transition: box-shadow .35s var(--ease-out), transform .45s var(--ease-out); }
+/* Keep the captions outside the footage so controls and typography remain visible. */
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+.item { display: block; color: inherit; text-decoration: none; border-radius: var(--radius); }
 .item[hidden] { display: none; }
-.item video, .item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.item:hover { box-shadow: 0 0 0 1px var(--line-2), 0 30px 60px -36px rgba(0,0,0,.6); transform: translateY(-2px); }
-.item .pill { position: absolute; left: 50%; bottom: 14px; translate: -50% 8px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 12px; white-space: nowrap;
-              background: rgba(14,15,18,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
-              font-size: 14px; font-weight: 500; opacity: 0; transition: opacity .3s, translate .45s var(--ease-out); }
-.item .pill small { color: #8e9098; font-size: 12.5px; font-weight: 400; }
-.item .pill i { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; background: rgba(255,255,255,.1); font-style: normal; }
-.item:hover .pill, .item:focus-visible .pill { opacity: 1; translate: -50% 0; }
-@media (hover: none) { .item .pill { opacity: 1; translate: -50% 0; } }
-.item.wide { grid-column: span 2; aspect-ratio: 16 / 7; }
-@media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } .item.wide { grid-column: span 1; aspect-ratio: 16 / 10; } }
+.item video { width: 100%; display: block; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line); background: var(--bg-2); transition: box-shadow .35s, transform .45s var(--ease-out); }
+.item:hover video { box-shadow: 0 0 0 1px var(--line-2), var(--shadow); transform: translateY(-3px); }
+.item .caption { display: flex; align-items: center; gap: 10px; margin: 12px 3px 0; }
+.item b { font-size: 17px; font-weight: 550; letter-spacing: -.02em; }
+.item small { color: var(--muted); font: 13px var(--font); margin-left: auto; text-align: right; }
+.item i { color: var(--muted); font-style: normal; transition: transform .3s var(--ease-out); }
+.item:hover i, .item:focus-visible i { transform: translateX(3px); color: var(--accent-ink); }
+.gallery.full .wide { grid-column: span 2; }
+.gallery.full .wide video { aspect-ratio: 16 / 7; }
+@media (max-width: 980px) { .filters { gap: 3px; } .filters button { padding: 0 9px; } }
+@media (max-width: 760px) {
+  .head { padding: 34px 0 24px; align-items: start; gap: 10px; }
+  .head p { font-size: 15px; }
+  .head a { display: none; }
+  .tools { flex-wrap: wrap; gap: 9px; }
+  .search { flex: 1 0 calc(100% - 60px); }
+  .tools select { order: 3; width: 100%; }
+  .result-bar { margin: 14px 0 20px; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .filters button { height: 38px; }
+  #matches { padding: 0 9px; }
+  .gallery { grid-template-columns: 1fr; row-gap: 26px; }
+  .gallery.full .wide { grid-column: span 1; }
+  .gallery.full .wide video { aspect-ratio: 16 / 10; }
+  .item video { border-radius: 15px; }
+  .item b { font-size: 16px; }
+  .item .caption { margin-top: 9px; }
+  .item small { font-size: 12px; }
+}
 
 /* everything, by stack */
 .all { margin-top: 96px; }
@@ -77,11 +112,29 @@
 
 <main class="wrap">
   <header class="head">
-    <h1 data-i18n="gallery.title">Templates</h1>
-    <p data-i18n="gallery.lede">Hand-picked, running live. Open one for its prompt, code and how to adapt it.</p>
+    <div>
+      <h1 data-i18n="gallery.title">Templates</h1>
+      <p data-i18n="gallery.lede">Find an effect and open it to try the demo, copy the prompt or inspect the code.</p>
+    </div>
+    <a href="#all" data-i18n="gallery.jump">Browse by stack ↓</a>
   </header>
-  <div class="filters" id="filters" role="group" aria-label="Filter by stack"></div>
+  <div class="tools">
+    <label class="search">
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6.2"/><path d="m13.2 13.2 4.7 4.7"/></svg>
+      <input id="query" type="search" autocomplete="off" aria-label="Search templates" placeholder="Try glass or GSAP">
+    </label>
+    <select id="stack" aria-label="Filter by stack"></select>
+    <button type="button" id="playback" class="playback" aria-label="Pause previews"></button>
+  </div>
+  <div class="result-bar">
+    <div class="filters" id="filters" role="group" aria-label="Filter by effect"></div>
+    <output id="matches" aria-atomic="true"></output>
+  </div>
   <div class="gallery" id="gallery"></div>
+  <div class="empty" id="empty" hidden>
+    <p data-i18n="gallery.empty">No matching templates. Try fewer words or clear the filters.</p>
+    <button id="reset" type="button" data-i18n="gallery.reset">Clear filters</button>
+  </div>
 
   <section class="all" id="all">
     <h2 data-i18n="gallery.everything">Every template</h2>
@@ -108,53 +161,107 @@
   const title = (t) => (zh() && t.zh?.title) || t.title;
   const gname = (id) => (zh() && groups[id].zh?.name) || groups[id].name;
   const page = (id) => `t/${id}${zh() ? ".zh" : ""}.html`;
-  // The gallery is curated: order matters, wide ones get a full row
-  const PICKS = ["fluid-cursor", "lottie-like-button", "scroll-layout-flip", "iridescent-blob", "glow-cards", "shape-morph-ui", "particle-fireworks",
-    "split-flap-words", "dot-globe", "stagger-ripple-grid", "seam-transition", "canvas-editor", "spring-goo-trail", "text-scramble",
-    "flubber-morph", "split-text-reveal", "donut-transition", "jelly-button"].filter((id) => byId[id]);
-  const WIDE = new Set(["fluid-cursor", "particle-fireworks"]);
-
+  // The front row is curated. Every catalog entry also gets a playable preview.
+  const fresh = ["glass-lens", "type-echo", "exploded-lens", "dither-chart", "comic-switch", "iris-transition",
+    "ascii-knot", "depth-gallery", "spring-dock", "swatch-fan", "rolling-number", "hold-to-confirm"];
+  const order = [...new Set([...fresh, "fluid-cursor", "lottie-like-button", "scroll-layout-flip", "iridescent-blob",
+    "glow-cards", "shape-morph-ui", "particle-fireworks", "split-flap-words", "dot-globe", "stagger-ripple-grid",
+    "seam-transition", "canvas-editor", "spring-goo-trail", ...data.templates.map(t => t.id)])].filter(id => byId[id]);
   const gallery = document.getElementById("gallery");
-  gallery.innerHTML = PICKS.map((id) => { const t = byId[id];
-    return `<a class="item${WIDE.has(id) ? " wide" : ""}" href="${page(id)}" data-group="${t.group}" data-id="${id}">
-      <video muted loop playsinline preload="none" data-id="${id}" aria-hidden="true"></video>
-      <span class="pill"><b></b> <small></small><i aria-hidden="true">→</i></span></a>`; }).join("");
-  // Names and links follow the language (videos stay put)
-  const label = () => gallery.querySelectorAll(".item").forEach((a) => {
-    const t = byId[a.dataset.id];
-    a.href = page(t.id); a.querySelector(".pill b").textContent = title(t); a.querySelector(".pill small").textContent = gname(t.group);
+  const filters = document.getElementById("filters");
+  const query = document.getElementById("query");
+  const stack = document.getElementById("stack");
+  const matches = document.getElementById("matches");
+  const empty = document.getElementById("empty");
+  const params = new URLSearchParams(location.search);
+  const choices = [{ id: "", name: "All", zh: "全部" }, { id: "new", name: "New", zh: "新增" }, ...data.intents];
+  let selection = choices.find(a => a.id === params.get("set"))?.id || "";
+  let tech = data.groups.find(g => g.id === params.get("stack"))?.id || "";
+  query.value = params.get("q") || "";
+
+  gallery.innerHTML = order.map(id => `<a class="item${id === "fluid-cursor" ? " wide" : ""}" href="${page(id)}" data-id="${id}">
+    <video muted loop playsinline preload="none" data-id="${id}" aria-hidden="true"></video>
+    <span class="caption"><b></b><small></small><i aria-hidden="true">→</i></span></a>`).join("");
+
+  const normalize = text => text.normalize("NFKC").toLowerCase().replace(/[-_/]+/g, " ");
+  const entries = [...gallery.children].map(el => {
+    const t = byId[el.dataset.id], g = groups[t.group];
+    const intent = data.intents.find(i => i.categories.includes(t.category));
+    const terms = normalize([t.id, t.title, t.zh.title, t.stack, g.name, g.zh.name, t.category, intent.name, intent.zh,
+      t.summary, t.zh.summary, ...(t.tags || []), ...(t.useFor || []), ...(t.zh.useFor || [])].join(" "));
+    return { el, video: el.querySelector("video"), t, terms, intent };
+  });
+  const near = new Set(), visible = new Set();
+  const player = previewPlayer(document.getElementById("playback"), refreshVideos);
+  function refreshVideos() {
+    for (const { el, video } of entries) {
+      player.update(video, !el.hidden && visible.has(el), !el.hidden && near.has(el));
+    }
+  }
+  function track(targets, margin) {
+    const observer = new IntersectionObserver(records => {
+      for (const entry of records) {
+        if (entry.isIntersecting) targets.add(entry.target);
+        else targets.delete(entry.target);
+      }
+      refreshVideos();
+    }, { rootMargin: margin });
+    entries.forEach(({ el }) => observer.observe(el));
+  }
+  track(near, "640px 0px");
+  track(visible, "0px");
+  addEventListener("themechange", refreshVideos);
+
+  function label() {
+    for (const { el, t } of entries) {
+      el.href = page(t.id);
+      el.querySelector("b").textContent = title(t);
+      el.querySelector("small").textContent = gname(t.group);
+    }
+    filters.setAttribute("aria-label", zh() ? "按效果筛选" : "Filter by effect");
+    filters.innerHTML = choices.map(a => `<button type="button" data-set="${a.id}">${esc(zh() ? a.zh : a.name)}</button>`).join("");
+    stack.setAttribute("aria-label", zh() ? "按技术栈筛选" : "Filter by stack");
+    stack.innerHTML = `<option value="">${zh() ? "全部技术栈" : "All stacks"}</option>` + data.groups.filter(g => g.count).map(g =>
+      `<option value="${g.id}">${esc(gname(g.id))} (${g.count})</option>`).join("");
+    stack.value = tech;
+    query.setAttribute("aria-label", zh() ? "搜索模板" : "Search templates");
+    query.placeholder = zh() ? "试试玻璃或 GSAP" : "Try glass or GSAP";
+    apply();
+  }
+
+  function apply(save = false) {
+    const words = normalize(query.value.trim()).split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const { el, t, terms, intent } of entries) {
+      const category = !selection || (selection === "new" ? fresh.includes(t.id) : selection === intent.id);
+      el.hidden = !category || (tech && tech !== t.group) || !words.every(word => terms.includes(word));
+      if (!el.hidden) count++;
+    }
+    gallery.classList.toggle("full", count === entries.length);
+    matches.textContent = zh() ? `显示 ${count} / ${data.count} 个` : `${count} of ${data.count}`;
+    empty.hidden = count !== 0;
+    filters.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.set === selection));
+    refreshVideos();
+    if (!save) return;
+    const url = new URL(location.href);
+    for (const [k, value] of Object.entries({ q: query.value.trim(), set: selection, stack: tech })) {
+      if (value) url.searchParams.set(k, value); else url.searchParams.delete(k);
+    }
+    // Some local file previews do not allow editing the URL.
+    try { history.replaceState(null, "", url); } catch {}
+  }
+  filters.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b) { selection = b.dataset.set; apply(true); }
+  });
+  stack.addEventListener("change", () => { tech = stack.value; apply(true); });
+  query.addEventListener("input", () => apply(true));
+  document.getElementById("reset").addEventListener("click", () => {
+    query.value = selection = tech = stack.value = "";
+    apply(true);
+    query.focus();
   });
   label();
-
-  // Each preview exists in both themes; swap sources when the theme changes
-  const setSources = () => gallery.querySelectorAll("video").forEach((v) => {
-    const sfx = document.documentElement.dataset.theme === "light" ? "-light" : "";
-    const playing = !v.paused;
-    v.poster = `templates/${v.dataset.id}/preview${sfx}.jpg`; v.src = `templates/${v.dataset.id}/preview${sfx}.mp4`;
-    if (playing) v.play().catch(() => {});
-  });
-  setSources(); addEventListener("themechange", setSources);
-  // Play only what's on screen
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target.querySelector("video");
-    if (e.isIntersecting && !reduce) { v.preload = "auto"; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: "100px" });
-  gallery.querySelectorAll(".item").forEach((el) => io.observe(el));
-
-  // Filters (only stacks that appear in the gallery)
-  const present = data.groups.filter((g) => PICKS.some((id) => byId[id].group === g.id));
-  const filters = document.getElementById("filters");
-  const renderFilters = () => {
-    const on = filters.querySelector('[aria-pressed="true"]')?.dataset.g ?? "";
-    filters.innerHTML = `<button type="button" aria-pressed="${on === ""}" data-g="">${zh() ? "全部" : "All"}</button>` +
-      present.map((g) => `<button type="button" aria-pressed="${on === g.id}" data-g="${g.id}">${esc(gname(g.id))}</button>`).join("");
-  };
-  renderFilters();
-  filters.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    filters.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    const apply = () => gallery.querySelectorAll(".item").forEach((el) => (el.hidden = b.dataset.g && el.dataset.group !== b.dataset.g));
-    document.startViewTransition && !reduce ? document.startViewTransition(apply) : apply();
-  });
 
   // Everything, grouped by stack
   const stacks = data.groups.filter((g) => g.count).length;
@@ -165,7 +272,7 @@
         `<a href="${page(t.id)}">${esc(title(t))}<span>${esc(t.stack.split(" ")[0])}</span></a>`).join("")}</div>`).join("");
   };
   renderAll();
-  addEventListener("langchange", () => { label(); renderFilters(); renderAll(); });
+  addEventListener("langchange", () => { label(); renderAll(); });
 })();
 </script>
 </body>

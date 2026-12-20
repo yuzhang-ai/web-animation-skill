@@ -1,0 +1,64 @@
+{
+  "id": "iris-transition",
+  "title": "Point-origin iris",
+  "summary": "A desert valley changes from daylight to moonlight through a circle that grows from the actual click or keyboard target.",
+  "category": "transition",
+  "group": "native",
+  "stack": "View Transitions API + Web Animations",
+  "libs": [],
+  "useFor": [
+    "theme switches",
+    "scene changes",
+    "full-screen reveals"
+  ],
+  "tags": [
+    "view transition",
+    "theme",
+    "iris",
+    "radial",
+    "clip-path",
+    "svg",
+    "day night",
+    "日夜",
+    "昼夜",
+    "主题",
+    "扩散",
+    "圆形转场"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Jhey Tompkins",
+    "url": "https://x.com/jh3yy/status/2115951140521332909",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "settle": 650,
+    "posterAt": 0.08,
+    "sequence": [
+      {
+        "at": 0.6,
+        "click": ".hint"
+      },
+      {
+        "at": 1.82,
+        "click": "#scene"
+      },
+      {
+        "at": 2.95,
+        "click": "#scene",
+        "position": {
+          "x": 266,
+          "y": 230
+        }
+      },
+      {
+        "at": 4,
+        "click": "#scene",
+        "position": {
+          "x": 1100,
+          "y": 592
+        }
+      }
+    ]
+  }
+}

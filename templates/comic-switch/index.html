@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+  Template: comic-switch
+  Stack: CSS + Web Animations API
+  Inspiration: Sakuga VFX by @crtvTeknologist, https://github.com/finktheartist/sakuga-vfx. Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comic switch</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --black: #17151e; --paper: #fff4da; --pop: #ffcf32; --dot: #35333e; }
+  .light { --pop: #ff6942; --dot: #d1cabe; }
+  main { min-height: 100svh; display: grid; place-content: center; justify-items: center; overflow: hidden;
+    background: radial-gradient(ellipse 57% 60%, transparent 20%, var(--bg) 80%),
+                radial-gradient(var(--dot) 1.5px, transparent 1.6px) center / 9px 9px; }
+  .panel { font-size: min(1vw, 1.34svh, 12px); display: grid; position: relative; isolation: isolate; place-items: center;
+    width: 96em; height: 58em; --stroke: .62em; }
+  .rays { position: absolute; z-index: -2; inset: 0; background: repeating-conic-gradient(from 9deg, var(--dot) 0 1.3deg, transparent 1.5deg 6.2deg, var(--dot) 6.5deg 7deg, transparent 7.1deg 13deg);
+    mask-image: radial-gradient(ellipse, transparent 33%, #000 49%, transparent 71%); transform: rotate(-7deg); }
+  .control { display: block; position: relative; width: 45em; height: 20em; transform: rotate(-7deg); }
+  input { position: absolute; z-index: 4; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; }
+  .track { position: absolute; inset: 0; background: var(--paper); border: var(--stroke) solid var(--black);
+    border-radius: 12em; box-shadow: 0 1em 0 var(--black), 0 1em 0 1em var(--paper), 0 1em 0 1.55em var(--black), 1.1em 2.9em 0 1.5em var(--black); }
+  input:focus-visible + .track { outline: .54em solid var(--ink); outline-offset: 4.1em; }
+  input:checked + .track { background: var(--pop); }
+  .word { position: absolute; inset: 0 0 0 39%; display: grid; place-items: center; color: var(--black); }
+  .word::after { content: "OFF"; font: italic 1000 8em/.95 "Arial Black", system-ui, sans-serif; letter-spacing: -.09em; transform: scaleX(.86); }
+  input:checked + .track .word { inset: 0 39% 0 0; }
+  input:checked + .track .word::after { content: "ON"; }
+  .thumb { position: absolute; top: 1.4em; left: 1.4em; width: 16em; height: 16em; border: var(--stroke) solid var(--black); border-radius: 50%;
+    background: var(--pop); box-shadow: inset -.45em -1.1em var(--black), 0 .45em var(--black); }
+  input:checked + .track .thumb { transform: translateX(24.8em); background: var(--paper); }
+  .thumb::before { content: ""; position: absolute; inset: .45em; border-radius: inherit; border-top: .85em solid #fff9; transform: rotate(-40deg); }
+  .bolt { position: absolute; inset: 1.8em 3.1em 2.7em; background: var(--black);
+    clip-path: polygon(45% 0, 99% 0, 62% 40%, 94% 40%, 10% 100%, 37% 55%, 0 55%); }
+  .impact { position: absolute; inset: 50% 0 auto 50%; z-index: -1; pointer-events: none; }
+  .impact i { position: absolute; width: 2.5em; height: 11em; left: -1.25em; top: -11em; transform-origin: bottom;
+    background: var(--pop); clip-path: polygon(38% 0, 100% 17%, 54% 100%, 0 11%); }
+  .hint { color: var(--dim); font: 600 clamp(12px, 1.5vw, 15px)/1.5 system-ui, sans-serif; margin: 0 0 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .thumb { transition: transform .36s cubic-bezier(.22,1.42,.36,1); }
+    .track { transition: background-color .12s, scale .1s; }
+    input:active + .track { scale: 1.04 .9; }
+  }
+  @media (forced-colors: active) { input { opacity: 1; } .track, .impact { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="panel">
+    <div class="rays" aria-hidden="true"></div>
+    <label class="control">
+      <input type="checkbox" role="switch" aria-label="Boost" checked>
+      <span class="track" aria-hidden="true">
+        <span class="word"></span>
+        <span class="thumb"><span class="bolt"></span></span>
+      </span>
+      <span class="impact" aria-hidden="true"></span>
+    </label>
+  </div>
+  <p class="hint">Boost &nbsp; / &nbsp; Click or press Space to switch</p>
+</main>
+<script>
+const control = document.querySelector("input");
+const impact = document.querySelector(".impact");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const rays = document.querySelector(".rays");
+
+function clearBurst() {
+  impact.replaceChildren();
+  rays.getAnimations().forEach(animation => animation.cancel());
+}
+
+function burst() {
+  clearBurst();
+  if (reduce.matches || !Element.prototype.animate) return;
+  // Anchor at the destination. Emit outwards, never across the word.
+  const side = control.checked ? 1 : -1;
+  impact.style.transform = "translateX(" + side * 13 + "em) scaleX(" + side + ")";
+  rays.animate([{ transform: "rotate(-7deg) scale(.8)" }, { transform: "rotate(-7deg)" }],
+    { duration: 360, easing: "cubic-bezier(.16,1,.3,1)" });
+  for (let i = 0; i < 13; i++) {
+    const mark = impact.appendChild(document.createElement("i"));
+    const angle = i * 16 - 6;
+    const length = [1.3, .52, .86][i % 3];
+    const pose = (r, scale) => "rotate(" + angle + "deg) translateY(-" + r + "em) scale(" + scale + ")";
+    const animation = mark.animate([
+      { transform: pose(9, .1), opacity: 0 },
+      { transform: pose(13, length), opacity: 1, offset: .28 },
+      { transform: pose(22 + length * 5, .05), opacity: 0 }
+    ], { duration: 390 + i % 4 * 35, delay: 62, easing: "ease-out", fill: "backwards" });
+    animation.onfinish = () => mark.remove();
+  }
+}
+control.addEventListener("change", burst);
+reduce.addEventListener("change", clearBurst);
+addEventListener("pagehide", clearBurst);
+</script>
+</body>
+</html>

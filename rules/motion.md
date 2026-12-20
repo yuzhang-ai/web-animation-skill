@@ -143,7 +143,13 @@ In React Server Components files, import from `"motion/react-client"`.
 
 ---
 
+### View transitions in React
+
+For compatible React projects, [AnimateView](https://motion.dev/docs/react-animate-view) comes from `motion/react-animate-view`. It requires React and React DOM 19.3 or later. Wrap the state change in React’s `startTransition` and keep both packages aligned. Check the installed exports first. A standalone theme change can use the [native iris](../templates/iris-transition/) with no React dependency.
+
 ## Vanilla JS
+
+The [record dock](../templates/spring-dock/) creates one [springValue](https://motion.dev/docs/spring-value) per button. Update targets with `.set()` so interruptions retain velocity. Measure the fixed rail, then transform its children. Use `.jump()` when reduced motion is enabled and unsubscribe from changes when a component unmounts.
 
 ### animate
 

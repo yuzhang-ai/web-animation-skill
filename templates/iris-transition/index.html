@@ -1,0 +1,149 @@
+<!doctype html>
+<!--
+  Template: iris-transition
+  Stack: View Transitions API + Web Animations
+  Inspiration: Jhey Tompkins on View Transitions (https://x.com/jh3yy/status/2115951140521332909). Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Point-origin iris</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  body { overflow: hidden; }
+  #scene { position: fixed; inset: 0; height: 100%; width: 100%; padding: 0; background: #ffbf77; border: 0;
+    --top: #ff855a; --edge: #ffdc91; --sun: #fff2b7; --skyline: #f28c5d; --light: #db5b38; --shade: #a4342b;
+    --dust: #ed8051; --stone: #742731; --land: #b73529; --river: #ffcc82; --front: #461e30; --stroke: #7b2737; --cloud: #ffe3aa; }
+  #scene[aria-pressed=true] {
+    --top: #09112f; --edge: #964878; --sun: #ffddae; --skyline: #684276; --light: #4b3871; --shade: #302757;
+    --dust: #5f4479; --stone: #211e46; --land: #362855; --river: #7f9ce6; --front: #111331; --stroke: #b490d2; --cloud: #f5817b; }
+  svg { display: block; width: 100%; height: 100%; }
+  .stars, .crescent { visibility: hidden; }
+  [aria-pressed=true] .stars, [aria-pressed=true] .crescent { visibility: visible; }
+  [aria-pressed=true] .birds { display: none; }
+  .hint { position: absolute; bottom: max(5svh, 16px); left: 50%; transform: translateX(-50%); display: flex; align-items: center;
+    justify-content: center; padding: 0 22px; height: 48px; border-radius: 32px; font-size: 16px; letter-spacing: -.02em;
+    font-weight: 570; color: #311e34; background: #fff3db; box-shadow: 0 2px 8px #220b3430; white-space: nowrap; }
+  #scene:hover .hint { background: #fffaf0; }
+  #scene:focus-visible { outline: none; }
+  #scene:focus-visible .hint { outline: 3px solid white; outline-offset: 6px; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+</style>
+</head>
+<body>
+<main>
+  <button id="scene" aria-label="Night landscape" aria-pressed="false">
+    <svg viewBox="0 0 1500 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="var(--top)"/><stop offset=".67" stop-color="var(--edge)"/>
+        </linearGradient>
+        <mask id="moon">
+          <rect width="1500" height="900" fill="white"/>
+          <circle class="crescent" cx="938" cy="208" r="141" fill="black"/>
+        </mask>
+        <path id="cactus" d="M-7 0v-50q-32 0-32-27v-26a5 5 0 0 1 10 0v28q0 13 22 12v-77a7 7 0 0 1 14 0v59q18 1 18-11v-28a5 5 0 0 1 10 0v29q0 20-28 22v70Z"/>
+      </defs>
+      <path fill="url(#sky)" d="M0 0h1500v900H0z"/>
+      <g class="stars" fill="#ffe7cb"></g>
+      <g fill="var(--sun)" mask="url(#moon)"><circle cx="865" cy="278" r="147"/></g>
+      <path fill="var(--cloud)" opacity=".58" d="M0 218H350L220 225H0ZM153 279H616L330 287ZM809 364L1240 361 1144 371H879ZM1153 199H1500V209ZM1077 235H1420L1232 241Z"/>
+      <path class="birds" d="M578 184q13 0 19 9 6-14 21-17m-78 45q12-1 16 6 3-8 13-12m80-69q9 1 11 7 2-8 11-10"
+        fill="none" stroke="var(--stroke)" stroke-width="4" stroke-linecap="round"/>
+      <path fill="var(--skyline)" d="M0 447 206 338 311 432 406 377 490 418 579 399 694 458 738 423 788 449 955 384 1102 464 1263 351 1500 444V630H0Z"/>
+      <path fill="var(--dust)" d="M0 488H1500V900H0Z"/>
+      <path fill="var(--light)" d="M0 277H214L230 345 342 417 383 400 401 287 418 275 517 275 539 312 557 378 611 425 640 495 736 510H0Z"/>
+      <path fill="var(--shade)" d="M0 265 180 267 168 357 312 445 435 410 450 311 482 299 478 383 525 456 615 496 500 508H0Z"/>
+      <path fill="var(--light)" d="M897 503 1040 462 1070 427 1094 325 1200 324 1235 415 1348 462 1404 284 1500 226V534Z"/>
+      <path fill="var(--shade)" d="M1039 515 1120 467 1132 410 1164 399 1170 338 1200 324 1235 415 1330 434 1351 312 1500 210V550Z"/>
+      <path fill="var(--land)" d="M0 537 461 531 730 570 1054 549 1500 502V900H0Z"/>
+      <path fill="var(--river)" d="M774 489C597 523 997 530 850 553C754 568 543 578 656 641C810 727 757 746 242 900H1230C1190 746 1078 727 805 641C680 578 839 568 909 553C1025 530 625 523 789 489Z"/>
+      <path fill="var(--stone)" d="M0 450 346 507 591 610 490 636 625 717 0 805ZM1500 438 1205 510 1020 619 1236 596 1077 674 1500 759Z"/>
+      <g fill="var(--front)">
+        <path d="M0 530 196 582 355 582 543 685 454 703 775 840 989 718 1072 729 1332 592 1500 560V900H0Z"/>
+        <use href="#cactus" transform="translate(337 601) scale(1.46)"/>
+        <use href="#cactus" transform="translate(531 748) scale(.8)"/>
+        <use href="#cactus" transform="translate(1159 711) scale(-1.28 1.28)"/>
+        <path d="M989 748q-6-49-49-74 46 10 56 49 0-57 22-78l-6 70q13-23 52-35l-47 54ZM400 631l-32-64 47 44-4-75 27 85Z"/>
+      </g>
+    </svg>
+    <span class="hint">Switch to night</span>
+  </button>
+</main>
+<script>
+const scene = document.querySelector("#scene");
+const hint = scene.querySelector(".hint");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let night = !document.documentElement.classList.contains("light");
+let active, reveal;
+// Deterministic stars keep the sky stable across snapshots.
+const stars = document.querySelector(".stars");
+for (let i = 1; i <= 113; i++) {
+  const star = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  star.setAttribute("cx", (i * 173.21) % 1500);
+  star.setAttribute("cy", (i * i * 19.15) % 391);
+  star.setAttribute("r", 1 + i % 4 * .47);
+  stars.append(star);
+}
+function render() {
+  scene.setAttribute("aria-pressed", night);
+  hint.textContent = night ? "Switch to day" : "Switch to night";
+}
+render();
+
+function stop() {
+  reveal?.cancel();
+  active?.skipTransition();
+  active = reveal = null;
+}
+// During a root transition Chromium can hit the snapshot instead of the scene.
+// This button fills the viewport, so accept a root hit only during its reveal.
+document.addEventListener("click", async e => {
+  if (!scene.contains(e.target) && !(active && e.target === document.documentElement)) return;
+  const b = hint.getBoundingClientRect();
+  const x = e.detail ? e.clientX : b.left + b.width / 2;
+  const y = e.detail ? e.clientY : b.top + b.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth-x), Math.max(y, innerHeight-y));
+  stop();
+  night = !night;
+  if (reduce.matches || !document.startViewTransition || !("pseudoElement" in KeyframeEffect.prototype)) {
+    render();
+    return;
+  }
+  // Every callback reads the latest intent. A skipped snapshot cannot restore stale state.
+  const vt = active = document.startViewTransition(render);
+  try {
+    await vt.ready;
+    if (active !== vt) return;
+    reveal = document.documentElement.animate(
+      { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+      { pseudoElement: "::view-transition-new(root)", duration: 780, easing: "cubic-bezier(.5,0,.15,1)" }
+    );
+    await vt.finished;
+  } catch {
+    // A new click or a hidden tab can skip a snapshot. Keep the requested scene.
+    if (active === vt) render();
+  } finally {
+    if (active === vt) active = reveal = null;
+  }
+});
+reduce.addEventListener("change", () => { stop(); render(); });
+window.addEventListener("resize", () => { if (active) { stop(); render(); } });
+</script>
+</body>
+</html>

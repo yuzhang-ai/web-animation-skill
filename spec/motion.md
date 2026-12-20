@@ -123,6 +123,17 @@ Durations assume the Default UI rhythm. `↗` = entering the state, `↘` = leav
 
 - The active indicator moves between tabs (shared element, FLIP or View Transitions) with the Snappy spring. Content cross-fades in 150ms; don't slide the content as far as the indicator.
 
+### Confirmation, scrubbing and live values
+
+| Interaction | While active | Interruption and result |
+|---|---|---|
+| [Hold to confirm](../templates/hold-to-confirm/) | Acknowledge press immediately. Fill linearly to the threshold. A full bar means ready. | Commit on release inside. Cancel on early release, exit, Escape, lost capture, blur or a hidden tab. Offer an untimed confirmation path. |
+| [Rolling price](../templates/rolling-number/) | Format the committed total once. Let visual digits travel in the direction of the change. | Retarget from the visible fractional positions. Keep symbols and decimal places stable. Announce only the committed value. |
+| [Data scrubber](../templates/dither-chart/) | Follow the pointer directly and keep the visible value and accessible text in sync. | Preserve keyboard steps, Home and End. Restrict texture and easing to the decorative surface. |
+| [Assembly slider](../templates/exploded-lens/) | Let direct manipulation take over from any running tween. | Reverse from the current separation. Keep manual inspection available when automatic travel is off. |
+
+For a real data mutation, keep the pending, success, failure and undo states distinct. A finished animation cannot confirm a network request. For destructive actions, use the product’s approved confirmation flow.
+
 ## 5. Choreography
 
 - **One lead.** In each change, one thing moves first and most; everything else follows. The shape leads, its content follows 120–200ms later (see shape-morph-ui).

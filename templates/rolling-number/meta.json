@@ -1,0 +1,55 @@
+{
+  "id": "rolling-number",
+  "title": "Rolling price digits",
+  "summary": "A live estimate rolls digit by digit in the direction of the price change. Interrupt a roll and the next one picks up where it was.",
+  "category": "data",
+  "group": "native",
+  "stack": "Intl.NumberFormat + requestAnimationFrame",
+  "libs": [],
+  "useFor": [
+    "pricing calculators",
+    "checkout totals",
+    "live counters"
+  ],
+  "tags": [
+    "number",
+    "counter",
+    "price",
+    "currency",
+    "odometer",
+    "digits",
+    "数字",
+    "计数器",
+    "价格",
+    "金额",
+    "滚动"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Maxwell Barvian / NumberFlow",
+    "url": "https://number-flow.barvian.me/",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "posterAt": 1.27,
+    "settle": 650,
+    "sequence": [
+      {
+        "at": 0.5,
+        "click": "button:nth-child(3)"
+      },
+      {
+        "at": 1.6,
+        "click": "button:last-child"
+      },
+      {
+        "at": 2.7,
+        "click": "button:first-child"
+      },
+      {
+        "at": 3.7,
+        "click": "button:nth-child(2)"
+      }
+    ]
+  }
+}

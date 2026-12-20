@@ -1,0 +1,354 @@
+<!doctype html>
+<!--
+  Template: glass-lens
+  Stack: WebGL 2 + Canvas 2D
+  Inspiration: Paper Shaders, https://shaders.paper.design/fluted-glass. Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluted glass lens</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  main { position: relative; height: 100svh; min-height: 240px; overflow: hidden; }
+  canvas, #position { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; }
+  #lens { visibility: hidden; }
+  #position { cursor: crosshair; opacity: 0; touch-action: pan-y; }
+  main:has(#position:focus-visible)::after { content: ""; position: absolute; inset: 6px; border: 3px solid var(--ink); pointer-events: none; }
+  .toolbar { position: absolute; left: 50%; bottom: clamp(14px, 4vh, 38px); transform: translateX(-50%);
+    display: flex; gap: 8px; align-items: stretch; }
+  .modes, #notice, #swap { display: flex; align-items: center; padding: 4px; margin: 0;
+    background: var(--bg); border-radius: 28px; box-shadow: 0 6px 24px #0a182c44; }
+  button { background: transparent; border-radius: 24px; padding: 11px 20px; border: 0; font-size: 14px; font-weight: 550; }
+  button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  button:focus-visible { outline: 2px solid var(--ink); }
+  #swap { gap: 8px; padding-inline: 17px; min-height: 46px; }
+  #swap:hover { background: var(--ink); color: var(--bg); }
+  #notice { padding: 10px 16px; font-size: 13px; width: max-content; max-width: 54vw; }
+  @media (max-width: 425px) { button, #swap { padding-inline: clamp(6px, 3vw, 13px); } }
+  @media (max-width: 315px) { .toolbar { flex-direction: column-reverse; align-items: center; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="art" role="img" aria-label="Tide, a graphic print of a sun and breaking waves"></canvas>
+  <canvas id="lens" aria-hidden="true"></canvas>
+  <input type="range" id="position" min="0" max="100" value="62" aria-label="Lens position" hidden>
+  <div class="toolbar">
+    <div class="modes" role="group" aria-label="Lens finish" hidden>
+      <button type="button" aria-pressed="true">Fluted</button>
+      <button type="button" aria-pressed="false">Clear</button>
+      <button type="button" aria-pressed="false">Prism</button>
+    </div>
+    <p id="notice" role="status" hidden>Showing the print without WebGL.</p>
+    <button type="button" id="swap" aria-label="Show Dune print" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+      <span>Dune</span>
+    </button>
+  </div>
+  <noscript>Tide. This interactive print needs JavaScript.</noscript>
+</main>
+<script>
+const art = document.querySelector("#art");
+const lens = document.querySelector("#lens");
+const slider = document.querySelector("#position");
+const buttons = [...document.querySelectorAll(".modes button")];
+const swap = document.querySelector("#swap");
+let desert = false;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const light = document.documentElement.classList.contains("light");
+const gl = lens.getContext("webgl2", { alpha: false, antialias: false });
+let program, texture, uniforms, mode = 0, x = .62, y = .48, tx = x, ty = y;
+let frame = 0, last = 0, visible = false;
+
+// Plate two uses the same lens program. Only the source texture changes.
+function dunes(c, w, h) {
+  const ink = light ? "#34152c" : "#29162b";
+  const sand = light ? "#ffcf87" : "#ff9e54";
+  const sun = light ? "#ff562e" : "#fff3ae";
+  const shade = light ? "#b73332" : "#9c2847";
+  const s = Math.min(w, h);
+  c.fillStyle = sand;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = sun;
+  c.beginPath();
+  c.arc(.785*w, .391*h, .227*s, 0, Math.PI*2);
+  c.fill();
+  const size = Math.min(.245*w, .412*h);
+  c.font = "italic bold " + size + "px Georgia, serif";
+  c.letterSpacing = -size * .039 + "px";
+  c.fillStyle = ink;
+  c.fillText("Dune", w*.055, h*.488);
+
+  // Sharply defined crests with warm slopes and cool shadows.
+  c.save();
+  c.scale(w, h);
+  function plate(color, draw) {
+    c.beginPath();
+    draw();
+    c.lineTo(1, 1);
+    c.lineTo(0, 1);
+    c.fillStyle = color;
+    c.fill();
+  }
+  plate(light ? "#fc7830" : "#f2632d", () => {
+    c.moveTo(0, .63);
+    c.bezierCurveTo(.23, .55, .33, .62, .49, .57);
+    c.lineTo(.84, .399);
+    c.quadraticCurveTo(.915, .468, 1, .472);
+  });
+  plate(shade, () => {
+    c.moveTo(0, .59);
+    c.lineTo(.18, .535);
+    c.bezierCurveTo(.39, .65, .484, .74, .687, .588);
+    c.lineTo(.84, .399);
+    c.quadraticCurveTo(.81, .52, 1, .624);
+  });
+  plate(ink, () => {
+    c.moveTo(0, .768);
+    c.bezierCurveTo(.195, .745, .238, .655, .365, .553);
+    c.bezierCurveTo(.663, .792, .762, .754, 1, .588);
+  });
+  for (let i = 0; i < 51; i++) {
+    const k = i / 50;
+    c.beginPath();
+    c.moveTo(-.01, .822 + .7*k);
+    c.bezierCurveTo(.214+.19*k, .729+.49*k, .304+.28*k, .625+.56*k, .365+.44*k, .553+.48*k);
+    c.strokeStyle = light ? sand : "#ff8052";
+    c.lineWidth = .006 + .002*k;
+    c.stroke();
+  }
+  c.restore();
+}
+
+// Only the print is uploaded. Replace this function with a same-origin image or your own Canvas drawing.
+function print(w, h) {
+  const c = art.getContext("2d");
+  if (desert) return dunes(c, w, h);
+  const paper = light ? "#f6e7c4" : "#0b2451";
+  const ink = light ? "#112e59" : "#f8ebcb";
+  const wave = light ? "#154ac0" : "#428cff";
+  const sun = light ? "#f85223" : "#ff7143";
+  const s = Math.min(w, h);
+  c.fillStyle = paper;
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = sun;
+  c.beginPath();
+  c.arc(w * .74, h * .44, s * .281, 0, 2 * Math.PI);
+  c.fill();
+  const size = Math.min(w * .31, h * .52);
+  c.font = "bold " + size + "px Arial, sans-serif";
+  c.letterSpacing = -size * .081 + "px";
+  c.fillStyle = ink;
+  c.fillText("Tide", w * .055, h * .525);
+  // Cut parallel crests out of one ink plate.
+  for (let j = 0; j < 38; j++) {
+    const t = j / 37, a = h * (.55 + t * .7);
+    c.beginPath();
+    c.moveTo(0, a + h * .12);
+    c.bezierCurveTo(.29 * w, a - h * (.12 + .08 * t), w * .34, a + .28 * h, w * .62, a + .018 * h);
+    c.bezierCurveTo(.81 * w, a - .14 * h, .89 * w, a - h * (.03 + .19 * t), w, a - .085 * h);
+    c.lineTo(w, h);
+    c.lineTo(0, h);
+    c.fillStyle = j % 2 ? (light ? ink : paper) : wave;
+    c.fill();
+  }
+}
+
+const vertex = `#version 300 es
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 0., 1.);
+}`;
+const fragment = `#version 300 es
+precision highp float;
+uniform sampler2D poster;
+uniform vec2 size, center;
+uniform int mode;
+out vec4 color;
+float box(vec2 p, vec2 h, float r) {
+  vec2 q = abs(p) - h + r;
+  return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
+}
+void main() {
+  vec2 uv = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) / size;
+  float unit = min(size.x, size.y);
+  vec2 p = (uv - center) * size / unit;
+  mat2 tilt = mat2(.9877, .1564, -.1564, .9877);
+  vec2 q = tilt * p;
+  vec2 halfSize = vec2(.207,.286);
+  float d = box(q, halfSize, .077);
+  vec3 base = texture(poster,uv).rgb;
+  float shadow = box(q - vec2(.008,.023), halfSize, .077);
+  base *= 1. - .24 * (1. - smoothstep(-.02,.048,shadow));
+  vec2 n = normalize(q - clamp(q, -halfSize+.077, halfSize-.077) + .00001);
+  float edge = 1. - smoothstep(.0, .042, abs(d));
+  vec2 shift = q * -.106 - n * edge * edge * .047;
+  float t = fract(q.x * 28.) - .5;
+  float shine = 0.;
+  if (mode == 0) {
+    shift.x -= .052 * t;
+    shift.y += .007 * sin(6.283 * t + q.y * 7.);
+    shine = .16 * pow(.5+.5*cos((t+.29)*6.283),5.) - .075 * t;
+  } else if (mode == 2) {
+    float facet = floor((q.x+q.y)*11.);
+    shift = shift * 1.6 + .029 * vec2(cos(facet*2.), sin(facet*2.));
+    shine = .08 * fract((q.x+q.y)*11.);
+  }
+  vec2 bend = transpose(tilt) * shift * unit / size;
+  float dispersion = mode == 2 ? .26 : .033;
+  vec3 glass = vec3(texture(poster,uv+bend*(1.+dispersion)).r,
+                    texture(poster,uv+bend).g,
+                    texture(poster,uv+bend*(1.-dispersion)).b);
+  float rim = 1. - smoothstep(.001,.004,abs(d));
+  float light = dot(n,vec2(-.6,-.8));
+  glass = mix(glass,vec3(.83,.94,1.),.07+shine+.22*edge);
+  glass += .44 * edge * max(light,0.) + .56 * rim - .16 * edge * max(-light,0.);
+  color = vec4(mix(base,glass,1. - smoothstep(-1./unit,1./unit,d)),1.);
+}`;
+
+function compile(kind, source) {
+  const shader = gl.createShader(kind);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const reason = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(reason);
+  }
+  gl.attachShader(program, shader);
+  gl.deleteShader(shader);
+}
+
+function draw() {
+  if (!program || !visible || document.hidden) return;
+  gl.uniform2f(uniforms.center, x, y);
+  gl.uniform1i(uniforms.mode, mode);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  lens.style.visibility = "visible";
+}
+
+function resize() {
+  const ratio = Math.min(devicePixelRatio, 1.5, 1800 / Math.max(art.clientWidth, art.clientHeight));
+  const w = Math.max(1, Math.round(art.clientWidth * ratio));
+  const h = Math.max(1, Math.round(art.clientHeight * ratio));
+  art.width = lens.width = w;
+  art.height = lens.height = h;
+  refreshPrint();
+}
+
+function refreshPrint() {
+  const { width: w, height: h } = art;
+  print(w, h);
+  if (!program) return;
+  gl.viewport(0, 0, w, h);
+  gl.uniform2f(uniforms.size, w, h);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
+  draw();
+}
+
+function stop() { cancelAnimationFrame(frame); frame = 0; last = 0; }
+function tick(now) {
+  const k = reduce.matches ? 1 : 1 - Math.exp(-Math.min(50, last ? now - last : 16) / 72);
+  last = now;
+  x += (tx - x) * k;
+  y += (ty - y) * k;
+  if (Math.hypot(tx - x, ty - y) < .0005) { x = tx; y = ty; stop(); }
+  else frame = requestAnimationFrame(tick);
+  draw();
+}
+function move() {
+  if (program && visible && !document.hidden && !frame) frame = requestAnimationFrame(tick);
+}
+function availability(active) {
+  document.querySelector(".modes").hidden = slider.hidden = !active;
+  document.querySelector("#notice").hidden = active;
+  if (!active) { stop(); lens.style.visibility = "hidden"; }
+}
+function dispose() {
+  stop();
+  if (texture) gl.deleteTexture(texture);
+  if (program) gl.deleteProgram(program);
+  program = texture = null;
+}
+function setup() {
+  if (gl) {
+    try {
+      program = gl.createProgram();
+      compile(gl.VERTEX_SHADER, vertex);
+      compile(gl.FRAGMENT_SHADER, fragment);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+      gl.useProgram(program);
+      uniforms = Object.fromEntries(["size", "center", "mode"].map(key => [key, gl.getUniformLocation(program, key)]));
+      texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+    } catch (error) {
+      console.warn("Glass lens unavailable", error);
+      dispose();
+    }
+  }
+  availability(!!program);
+  resize();
+}
+swap.hidden = false;
+swap.addEventListener("click", () => {
+  desert = !desert;
+  const next = desert ? "Tide" : "Dune";
+  art.setAttribute("aria-label", desert ? "Dune, a graphic print of a sun over sand dunes" : "Tide, a graphic print of a sun and breaking waves");
+  swap.querySelector("span").textContent = next;
+  swap.setAttribute("aria-label", "Show " + next + " print");
+  refreshPrint();
+});
+slider.addEventListener("input", () => { tx = slider.valueAsNumber / 100; move(); });
+slider.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch" && !e.isPrimary) return;
+  tx = Math.min(1, Math.max(0, e.offsetX / slider.clientWidth));
+  ty = Math.min(1, Math.max(0, e.offsetY / slider.clientHeight));
+  slider.value = Math.round(tx * 100);
+  move();
+});
+slider.addEventListener("pointerdown", e => { ty = e.offsetY / slider.clientHeight; move(); });
+buttons.forEach((b, i) => b.addEventListener("click", () => {
+  mode = i;
+  buttons.forEach(button => button.setAttribute("aria-pressed", String(b === button)));
+  draw();
+}));
+const size = new ResizeObserver(resize);
+const view = new IntersectionObserver(([entry]) => {
+  visible = entry.isIntersecting;
+  if (visible) move(); else stop();
+});
+lens.addEventListener("webglcontextlost", e => {
+  e.preventDefault();
+  program = texture = null;
+  availability(false);
+});
+lens.addEventListener("webglcontextrestored", setup);
+function mount() { setup(); size.observe(art); view.observe(art); }
+if (!reduce.matches) x = .3;
+mount();
+document.addEventListener("visibilitychange", () => document.hidden ? stop() : move());
+addEventListener("pagehide", () => { size.disconnect(); view.disconnect(); dispose(); });
+addEventListener("pageshow", e => { if (e.persisted) mount(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+{
+  "id": "exploded-lens",
+  "title": "Exploded camera lens",
+  "summary": "Pull five machined lens modules apart and slide them back together. Drag to inspect the coating, aperture and engraved focus ring.",
+  "category": "3d",
+  "group": "webgl",
+  "stack": "Three.js + GLSL",
+  "libs": [
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "url": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "license": "MIT"
+    }
+  ],
+  "useFor": [
+    "product explainers",
+    "assembly guides",
+    "hardware configurators"
+  ],
+  "tags": [
+    "exploded view",
+    "product",
+    "three.js",
+    "camera",
+    "lens",
+    "webgl",
+    "slider",
+    "assembly",
+    "3d",
+    "三维",
+    "产品展示",
+    "拆解",
+    "爆炸图",
+    "镜头"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Mechanical Pencil",
+    "url": "https://mechanical-pencil.com/",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "ready": "#viewport canvas",
+    "settle": 1750,
+    "posterAt": 0.06,
+    "sequence": [
+      {
+        "at": 0.65,
+        "click": "#toggle"
+      },
+      {
+        "at": 2.25,
+        "click": "#toggle"
+      },
+      {
+        "at": 3.7,
+        "click": "#spread"
+      }
+    ]
+  }
+}

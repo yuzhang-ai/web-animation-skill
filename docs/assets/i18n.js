@@ -8,7 +8,7 @@
     "hero.title": '让 AI 照着做动效，<br><span class="hl">而不是瞎猜。</span>',
     "hero.lede": "覆盖 11 个动画库的实时模板。每个都附带提示词、源码，以及改编它所需的规则。",
     "hero.browse": "浏览模板",
-    "hero.meta": "<span><b>29</b> 个模板</span><span><b>11</b> 个动画库</span><span><b>1</b> 份动效规范</span>",
+    "hero.meta": "<span><b>41</b> 个模板</span><span><b>11</b> 个动画库</span><span><b>1</b> 份动效规范</span>",
     "stacks.title": "选一个技术栈",
     "stacks.lede": "每张卡片都在实时运行，点开查看对应的模板。",
     "stacks.all": "全部模板 →",
@@ -26,7 +26,10 @@
     "foot.home": "首页",
     "foot.checked": "MIT 许可 · 每个模板都在真实浏览器里检查过",
     "gallery.title": "模板",
-    "gallery.lede": "精选模板，实时运行。点开查看提示词、源码和改编方法。",
+    "gallery.lede": "按效果或技术栈筛选。点开模板就能操作演示、复制提示词和查看源码。",
+    "gallery.jump": "按技术栈浏览 ↓",
+    "gallery.empty": "没有匹配的模板，试试更短的关键词或清除筛选。",
+    "gallery.reset": "清除筛选",
     "gallery.everything": "全部模板",
   };
   const root = document.documentElement;

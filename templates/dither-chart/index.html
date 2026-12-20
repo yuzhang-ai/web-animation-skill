@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+  Template: dither-chart
+  Stack: Canvas 2D + range input
+  Inspiration: dither-kit by @grimcodes, https://www.tripwire.sh/dither-kit. Independent implementation, no copied assets.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dithered elevation chart</title>
+<script>
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("theme") === "light") document.documentElement.classList.add("light");
+  if (q.has("embed")) document.documentElement.classList.add("embed");
+}
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root { color-scheme: dark; --bg: #101115; --ink: #f2efe7; --dim: #a4a5af; --line: #393a40; }
+  .light { color-scheme: light; --bg: #f1ede4; --ink: #21201d; --dim: #645f56; --line: #cbc6bb; }
+  body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.4 system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+  [hidden] { display: none !important; }
+  :root { --bg: #121715; --ink: #f0f9db; --dim: #a5af9e; --ridge: #cdff7c; --sun: #ff854a; }
+  .light { --bg: #f6f0e1; --ink: #182f27; --dim: #52685c; --ridge: #16594d; --sun: #f95727; }
+  main { min-height: 100svh; display: grid; align-items: center; padding: 4vw; }
+  figure { margin: 0 auto; width: min(100%, 1000px); min-width: 0; }
+  header, footer, .scale, .routes { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  header { align-items: flex-start; }
+  .routes { gap: 3px; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 4px; border-radius: 14px; }
+  button { background: transparent; border: 0; font-weight: 550; font-size: 14px; color: var(--dim); padding: 10px 18px; border-radius: 10px; }
+  button:hover { color: var(--ink); }
+  button[aria-pressed=true] { color: var(--bg); background: var(--ink); }
+  button:focus-visible { outline-color: var(--ridge); }
+  h1 { font-weight: 560; font-size: clamp(16px, 2.3vw, 25px); letter-spacing: -.04em; margin: 0 0 4px; }
+  .value { font: 580 clamp(45px,8vw,96px)/1.08 system-ui, sans-serif; letter-spacing: -.068em; font-variant-numeric: tabular-nums; }
+  .value small { font-size: .45em; letter-spacing: -.02em; color: var(--dim); }
+  .plot { position: relative; height: clamp(130px, 43svh, 370px); margin-top: 14px; border-bottom: 1px solid var(--dim); }
+  canvas, input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+  canvas { image-rendering: pixelated; }
+  input { cursor: crosshair; appearance: none; background: transparent; opacity: 0; touch-action: pan-y; }
+  .plot:focus-within { outline: 2px solid var(--ridge); outline-offset: 5px; }
+  .scale, footer { font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--dim); margin-top: 12px; }
+  footer { margin-top: 24px; }
+  #at { color: var(--ink); }
+  @media (max-width: 560px) {
+    header { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+    h1 { font-size: 15px; }
+    button { font-size: 13px; padding: 10px; }
+    .routes { justify-self: end; }
+    .value { font-size: clamp(31px,9vw,49px); }
+    .scale, footer { font-size: 11px; }
+  }
+  @media (max-height: 410px) { main { padding: 10px 5vw; } .plot { height: 40svh; } .value { font-size: 32px; } footer { margin-top: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <figure>
+    <header>
+      <div><h1>Trail elevation</h1><div class="value"><span id="height">1,826</span> <small>m</small></div></div>
+      <div class="routes" role="group" aria-label="Trail">
+        <button type="button" aria-pressed="true">North</button>
+        <button type="button" aria-pressed="false">South</button>
+      </div>
+    </header>
+    <div class="plot">
+      <canvas aria-hidden="true"></canvas>
+      <input type="range" aria-label="Distance and elevation" min="0" max="120" value="73">
+    </div>
+    <div class="scale" aria-hidden="true"><span>0</span><span>3</span><span>6</span><span>9</span><span>12 km</span></div>
+    <footer><span id="at">7.3 km</span><span>Sample routes</span></footer>
+    <noscript>Two sample routes over 12 km. JavaScript enables the interactive profile.</noscript>
+  </figure>
+</main>
+<script>
+// Each waypoint is a kilometre apart. Replace these illustrative profiles with equal-spaced samples.
+const routes = [
+  [460, 800, 730, 1050, 1580, 1290, 1550, 1890, 1420, 830, 1010, 620, 510],
+  [1120, 1210, 1630, 1770, 1120, 780, 950, 1190, 900, 1450, 1710, 1560, 1070]
+].map((points, k) => Array.from({ length: 121 }, (_, i) => {
+  const a = Math.min(11, Math.floor(i / 10));
+  return Math.round(points[a] + (points[a + 1] - points[a]) * (i / 10 - a)
+    + (Math.sin(i * 2.21 + k) * 42 + Math.cos(i * .73) * 58) * Math.sin(i * Math.PI / 10));
+}));
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const slider = document.querySelector("input");
+const buttons = [...document.querySelectorAll("button")];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const style = getComputedStyle(document.documentElement);
+const color = key => style.getPropertyValue("--" + key).trim();
+const [ink, bg, ridge, sun] = ["ink", "bg", "ridge", "sun"].map(color);
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const format = new Intl.NumberFormat("en-US");
+let samples = routes[0], selected = 0, frame = 0;
+const field = document.createElement("canvas");
+const brush = field.getContext("2d");
+
+// Cache the expensive field. Moving the read head only composites a line and a dot.
+function paint() {
+  const w = field.width, h = field.height;
+  brush.fillStyle = bg;
+  brush.fillRect(0, 0, w, h);
+  brush.fillStyle = sun;
+  brush.beginPath();
+  brush.arc(w * .79, h * .36, Math.min(w * .13, h * .29), 0, Math.PI * 2);
+  brush.fill();
+  for (let x = 0; x < w; x++) {
+    const i = x / (w - 1) * (samples.length - 1);
+    const a = Math.floor(i);
+    const metres = samples[a] + ((samples[a + 1] ?? samples[a]) - samples[a]) * (i - a);
+    const top = Math.round(h * (1 - metres / 2200));
+    brush.fillStyle = bg;
+    brush.fillRect(x, top, 1, h - top);
+    brush.fillStyle = ridge;
+    brush.fillRect(x, top, 1, 2);
+    for (let y = top + 2; y < h; y++) {
+      const density = 1 - .95 * (y - top) / (h - top);
+      if ((bayer[(y & 3) * 4 + (x & 3)] + .5) / 16 < density) brush.fillRect(x, y, 1, 1);
+    }
+  }
+  read();
+}
+
+function read() {
+  const i = slider.valueAsNumber;
+  const metres = Math.round(samples[i]);
+  const w = canvas.width, h = canvas.height;
+  const x = Math.round(i / Number(slider.max) * (w - 1)), y = Math.round(h * (1 - metres / 2200));
+  const r = Math.max(6, w / field.width * 3);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(field, 0, 0, w, h);
+  ctx.fillStyle = ink;
+  ctx.fillRect(x, 0, Math.max(1, Math.round(w / field.width * .65)), h);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = bg;
+  ctx.lineWidth = r * .4;
+  ctx.stroke();
+  document.querySelector("#height").textContent = format.format(metres);
+  document.querySelector("#at").textContent = (i / 10).toFixed(1) + " km";
+  slider.setAttribute("aria-valuetext", (i / 10).toFixed(1) + " kilometres, " + metres + " metres elevation");
+}
+
+function choose(k) {
+  selected = k;
+  buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === k)));
+  cancelAnimationFrame(frame);
+  const from = samples, start = performance.now();
+  function step(now) {
+    const t = reduce.matches || document.hidden ? 1 : Math.min(1, Math.max(0, (now - start) / 540));
+    const mix = t * t * (3 - 2 * t);
+    samples = from.map((v, i) => v + (routes[k][i] - v) * mix);
+    paint();
+    frame = t < 1 ? requestAnimationFrame(step) : 0;
+  }
+  step(start);
+}
+buttons.forEach((b, i) => b.addEventListener("click", () => choose(i)));
+slider.addEventListener("input", read);
+slider.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || e.buttons) return;
+  const rect = slider.getBoundingClientRect();
+  slider.value = Math.round((e.clientX - rect.left) / rect.width * Number(slider.max));
+  read();
+});
+
+const size = new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  if (!width || !height) return;
+  const dpr = Math.min(devicePixelRatio, 2), pixel = Math.max(1.5, width / 440);
+  field.width = Math.max(2, Math.round(width / pixel));
+  field.height = Math.max(2, Math.round(height / pixel));
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  paint();
+});
+size.observe(canvas);
+function settle() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  samples = routes[selected];
+  paint();
+}
+reduce.addEventListener("change", settle);
+document.addEventListener("visibilitychange", () => { if (document.hidden && frame) settle(); });
+addEventListener("pagehide", () => { cancelAnimationFrame(frame); size.disconnect(); });
+addEventListener("pageshow", e => { if (e.persisted) { size.observe(canvas); settle(); } });
+</script>
+</body>
+</html>

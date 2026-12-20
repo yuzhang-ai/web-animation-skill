@@ -1,5 +1,5 @@
 {
-  "count": 29,
+  "count": 41,
   "groups": [
     {
       "id": "native",
@@ -11,7 +11,7 @@
         "name": "CSS 与原生 API",
         "best": "零依赖的动效：过渡、@keyframes、@property、Web Animations、View Transitions 和滚动驱动时间线。优先考虑这些。"
       },
-      "count": 11
+      "count": 16
     },
     {
       "id": "gsap",
@@ -23,7 +23,7 @@
         "name": "GSAP",
         "best": "编排：时间线、滚动擦洗与固定、SplitText、Flip 布局变形、MotionPath 和 DrawSVG。"
       },
-      "count": 4
+      "count": 5
     },
     {
       "id": "motion",
@@ -35,7 +35,7 @@
         "name": "Motion",
         "best": "物理：被打断时仍保留速度的弹簧、手势、拖拽和布局动画，可用于 React 或原生 JS。"
       },
-      "count": 1
+      "count": 2
     },
     {
       "id": "anime",
@@ -47,7 +47,7 @@
         "name": "Anime.js v4",
         "best": "交错：从任意一点扩散的网格涟漪、逐元素的函数取值、SVG 描边，体积小且模块化。"
       },
-      "count": 1
+      "count": 2
     },
     {
       "id": "webgl",
@@ -59,7 +59,7 @@
         "name": "Three.js 与 WebGL",
         "best": "GPU：3D 场景、自定义着色器，以及会把 DOM 压垮的流体和粒子模拟。"
       },
-      "count": 4
+      "count": 6
     },
     {
       "id": "canvas",
@@ -71,7 +71,7 @@
         "name": "Canvas 2D",
         "best": "每帧上千条线或粒子，不需要 DOM 节点：流场、拖尾、生成艺术。"
       },
-      "count": 1
+      "count": 3
     },
     {
       "id": "d3",
@@ -158,6 +158,68 @@
       "count": 1
     }
   ],
+  "intents": [
+    {
+      "id": "controls",
+      "name": "Controls",
+      "zh": "控件",
+      "categories": [
+        "button",
+        "loader",
+        "app"
+      ]
+    },
+    {
+      "id": "pointer",
+      "name": "Pointer",
+      "zh": "指针",
+      "categories": [
+        "hover"
+      ]
+    },
+    {
+      "id": "text",
+      "name": "Type",
+      "zh": "字体",
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "id": "scroll",
+      "name": "Scroll",
+      "zh": "滚动",
+      "categories": [
+        "scroll"
+      ]
+    },
+    {
+      "id": "transitions",
+      "name": "Transitions",
+      "zh": "转场",
+      "categories": [
+        "transition"
+      ]
+    },
+    {
+      "id": "visuals",
+      "name": "3D & effects",
+      "zh": "三维与特效",
+      "categories": [
+        "3d",
+        "background"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data & paths",
+      "zh": "数据与路径",
+      "categories": [
+        "data",
+        "diagram"
+      ]
+    }
+  ],
   "templates": [
     {
       "id": "view-transition-grid",
@@ -210,6 +272,85 @@
       }
     },
     {
+      "id": "comic-switch",
+      "title": "Comic switch",
+      "summary": "A switch compresses on press, snaps across the track and throws ink marks out of the landing side.",
+      "category": "button",
+      "group": "native",
+      "stack": "CSS + Web Animations API",
+      "libs": [],
+      "useFor": [
+        "playful toggles",
+        "sound or game settings",
+        "comic interfaces"
+      ],
+      "tags": [
+        "toggle",
+        "switch",
+        "squash",
+        "smear",
+        "anime",
+        "manga",
+        "impact",
+        "开关",
+        "漫画",
+        "冲击线"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Sakuga VFX by @crtvTeknologist",
+        "url": "https://github.com/finktheartist/sakuga-vfx",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "settle": 650,
+        "click": true,
+        "after": 165,
+        "sequence": [
+          {
+            "at": 0.37,
+            "click": "input"
+          },
+          {
+            "at": 1.56,
+            "click": "input"
+          },
+          {
+            "at": 2.6,
+            "click": "input"
+          },
+          {
+            "at": 3.72,
+            "click": "input"
+          }
+        ]
+      },
+      "path": "templates/comic-switch/",
+      "promptText": "Build a comic-style switch around a real checkbox with a stable accessible name.\n- Drive the word, ink, and thumb from :checked. Squash on press and give the thumb a short overshoot.\n- On change, emit tapered marks from the destination for about 450ms. Mirror them on reversal and cancel the previous burst.\n- Keep touch, focus, Space, and a forced-colors checkbox. Under reduced motion switch immediately without the burst.\nStart from templates/comic-switch/index.html.",
+      "preview": "templates/comic-switch/preview.jpg",
+      "zh": {
+        "title": "漫画冲击开关",
+        "summary": "开关按下时压扁，拨到另一端时甩出漫画冲击线。",
+        "effect": "原生复选框负责开关状态。按下时胶囊轻轻压扁，闪电滑块落到另一端时，墨迹从落点向外飞出，背景的放射线跟着收放一次。",
+        "use": "趣味开关、音效或游戏设置、漫画风界面。",
+        "useFor": [
+          "趣味开关",
+          "音效或游戏设置",
+          "漫画风界面"
+        ],
+        "knobs": [
+          "激活轨道和墨迹的颜色",
+          "滑块的移动距离和回弹幅度",
+          "放射角度、长度和消散速度"
+        ],
+        "pits": [
+          "只监听一次 `change`。同时处理标签点击和指针事件，可能会切换两次。",
+          "无障碍名称保持不变，让复选框自身传达开关状态。",
+          "中途切换和正常播放结束时都要移除旧墨迹。"
+        ]
+      }
+    },
+    {
       "id": "conic-ring",
       "title": "Conic ring",
       "summary": "A rainbow ring spins around a morphing blob with zero JavaScript: @property makes a gradient angle animatable, and border-radius keyframes do the morph.",
@@ -257,6 +398,85 @@
         "pits": [
           "没有 `@property` 时，`--a` 只是字符串，渐变会跳变而不是旋转。",
           "渐变动画每帧都会重绘；一个光球没问题，不要大面积使用。"
+        ]
+      }
+    },
+    {
+      "id": "depth-gallery",
+      "title": "Depth scroll gallery",
+      "summary": "Scroll along a corridor of original prints. A CSS timeline drives perspective and fades, with a flat reading order as the baseline.",
+      "category": "scroll",
+      "group": "native",
+      "stack": "CSS scroll timelines + SVG",
+      "libs": [],
+      "useFor": [
+        "portfolio walkthroughs",
+        "exhibition microsites",
+        "editorial sequences"
+      ],
+      "tags": [
+        "3d",
+        "scroll",
+        "perspective",
+        "sticky",
+        "timeline",
+        "posters",
+        "gallery",
+        "滚动",
+        "画廊",
+        "景深",
+        "海报",
+        "纵深"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Codrops / Depth Scroll Effects",
+        "url": "https://tympanus.net/Demos/DepthScrollEffects/index.html",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "posterAt": 0.08,
+        "settle": 650,
+        "sequence": [
+          {
+            "at": 0.5,
+            "click": "#next"
+          },
+          {
+            "at": 1.5,
+            "click": "#next"
+          },
+          {
+            "at": 2.45,
+            "click": "#next"
+          },
+          {
+            "at": 3.45,
+            "click": "#next"
+          }
+        ]
+      },
+      "path": "templates/depth-gallery/",
+      "promptText": "Create a scrollable exhibition of five print studies in document order.\n- Enhance a flat gallery with a sticky stage and a registered progress number driven by a CSS scroll timeline.\n- Place alternating prints at different depths and fade outgoing artwork before it crosses the camera.\n- Keep a one-print-per-viewport list in reduced motion and unsupported browsers. Include labelled previous and next buttons.\nStart from templates/depth-gallery/index.html.",
+      "preview": "templates/depth-gallery/preview.jpg",
+      "zh": {
+        "title": "纵深滚动画廊",
+        "summary": "滚动浏览五张原创海报。CSS 时间线控制透视和淡出，也能按普通纵向列表浏览。",
+        "effect": "五幅版画在透视空间里左右交错，每滚动一屏前进一幅。可用左右按钮翻页，到两端时循环切换。",
+        "use": "作品集浏览、线上展览、专题叙事。",
+        "useFor": [
+          "作品集浏览",
+          "线上展览",
+          "专题叙事"
+        ],
+        "knobs": [
+          "透视距离及两幅作品间的进深",
+          "前景海报宽度",
+          "从零到最后一幅的滚动索引"
+        ],
+        "pits": [
+          "N 幅作品需要 N−1 屏的滚动距离，时间线终点也要设为 N−1。",
+          "不要拦截滚轮模拟惯性，保留原生滚动、触摸和键盘操作。"
         ]
       }
     },
@@ -366,6 +586,89 @@
           "边框光必须放在内层面板**下面**（`z-index` 1 对 2）；放在上面会把整张卡片照满。",
           "不要给每张卡片单独绑监听：光要在指针进入卡片之前就照到它的边框。",
           "写样式之后再调用 `getBoundingClientRect()` 会强制布局。先统一读，再统一写。"
+        ]
+      }
+    },
+    {
+      "id": "hold-to-confirm",
+      "title": "Hold to confirm",
+      "summary": "Hold for a second and release to archive a sample draft. Drag away to cancel, or use a two-step confirmation without a timer.",
+      "category": "button",
+      "group": "native",
+      "stack": "Pointer Events + CSS",
+      "libs": [],
+      "useFor": [
+        "reversible bulk actions",
+        "archive confirmations",
+        "touch and keyboard controls"
+      ],
+      "tags": [
+        "hold",
+        "duration",
+        "archive",
+        "cancel",
+        "undo",
+        "intent",
+        "confirm",
+        "button",
+        "长按",
+        "取消",
+        "撤回"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Evil Buttons",
+        "url": "https://www.evilbuttons.com/",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "posterAt": 1.52,
+        "settle": 650,
+        "sequence": [
+          {
+            "at": 0.24,
+            "down": "#hold"
+          },
+          {
+            "at": 0.63,
+            "up": true
+          },
+          {
+            "at": 1.05,
+            "down": "#hold"
+          },
+          {
+            "at": 2.42,
+            "up": true
+          },
+          {
+            "at": 3.62,
+            "click": "#hold"
+          }
+        ]
+      },
+      "path": "templates/hold-to-confirm/",
+      "promptText": "Create a hold-to-confirm button for a reversible local archive demo.\n- Capture one pointer. Show elapsed progress and an explicit release cue at 1000ms. Commit once on release inside the button.\n- Abort on early release, pointer exit, cancellation, lost capture, Escape, blur or tab hide. Support Space and Enter without auto-repeat.\n- Include a second confirmation path without a timer and an undo action. Announce stable states. Under reduced motion replace the animated fill with text.\nStart from templates/hold-to-confirm/index.html.",
+      "preview": "templates/hold-to-confirm/preview.jpg",
+      "zh": {
+        "title": "长按确认与撤销",
+        "summary": "长按一秒再松开，归档示例草稿。移出即可取消，也能分两次点击确认。",
+        "effect": "填色跟随长按时间变化。进度走满只是进入就绪状态，在按钮内松手才会归档示例草稿，之后可以撤销。另有无需计时的二次确认。",
+        "use": "可撤销的批量操作、归档确认、触屏及键盘操作。",
+        "useFor": [
+          "可撤销的批量操作",
+          "归档确认",
+          "触屏及键盘操作"
+        ],
+        "knobs": [
+          "长按达到就绪状态的毫秒数",
+          "进度层和文件夹的颜色",
+          "状态文案和可撤销的本地操作"
+        ],
+        "pits": [
+          "按下或计时结束时不要直接执行。要测移出后松手和随后的 `click`。",
+          "保留无时间限制的入口，方便无法持续按压的人使用。",
+          "示例只改变本地显示。接入业务后要等归档请求成功再宣布完成。"
         ]
       }
     },
@@ -532,6 +835,171 @@
           "弹簧的时长由它的物理参数决定。用 `linear()` 把慢弹簧硬塞进 300ms，会截掉回稳过程，最后突然跳到终点。",
           "y 值超出 0–1 的 `cubic-bezier`（过冲、预备）会越过起点或终点：要留出空间，否则会被 `overflow: hidden` 裁掉。",
           "`linear()` 需要 Chrome 113+、Safari 17.2+、Firefox 112+。旧浏览器会退回 `linear`，动画仍会停在正确位置。"
+        ]
+      }
+    },
+    {
+      "id": "iris-transition",
+      "title": "Point-origin iris",
+      "summary": "A desert valley changes from daylight to moonlight through a circle that grows from the actual click or keyboard target.",
+      "category": "transition",
+      "group": "native",
+      "stack": "View Transitions API + Web Animations",
+      "libs": [],
+      "useFor": [
+        "theme switches",
+        "scene changes",
+        "full-screen reveals"
+      ],
+      "tags": [
+        "view transition",
+        "theme",
+        "iris",
+        "radial",
+        "clip-path",
+        "svg",
+        "day night",
+        "日夜",
+        "昼夜",
+        "主题",
+        "扩散",
+        "圆形转场"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Jhey Tompkins",
+        "url": "https://x.com/jh3yy/status/2115951140521332909",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "settle": 650,
+        "posterAt": 0.08,
+        "sequence": [
+          {
+            "at": 0.6,
+            "click": ".hint"
+          },
+          {
+            "at": 1.82,
+            "click": "#scene"
+          },
+          {
+            "at": 2.95,
+            "click": "#scene",
+            "position": {
+              "x": 266,
+              "y": 230
+            }
+          },
+          {
+            "at": 4,
+            "click": "#scene",
+            "position": {
+              "x": 1100,
+              "y": 592
+            }
+          }
+        ]
+      },
+      "path": "templates/iris-transition/",
+      "promptText": "Build an interruptible day and night switch with an inline SVG landscape.\n- Use a native button and change the semantic state in the View Transition update callback.\n- Reveal the new root snapshot with a circle from the pointer, or from the visible button for keyboard activation. Calculate the farthest corner.\n- Skip an outdated transition on a second action and apply the latest state directly for reduced motion or missing support.\nStart from templates/iris-transition/index.html.",
+      "preview": "templates/iris-transition/preview.jpg",
+      "zh": {
+        "title": "昼夜圆形转场",
+        "summary": "从点击位置展开圆形遮罩，峡谷在日照与月光之间切换。键盘操作时从按钮处展开。",
+        "effect": "点击插画任意位置，圆形遮罩一直展开到最远的角。太阳变作弯月，河水也随天色改变。",
+        "use": "主题切换、场景替换、全屏揭示。",
+        "useFor": [
+          "主题切换",
+          "场景替换",
+          "全屏揭示"
+        ],
+        "knobs": [
+          "到最远角落的距离",
+          "展开时长，单位毫秒",
+          "两种状态的天空渐变色"
+        ],
+        "pits": [
+          "固定半径在靠边点击时容易漏掉远处的角落。",
+          "转场跳过时 ready 可能被拒绝，需要处理并保留最新场景。"
+        ]
+      }
+    },
+    {
+      "id": "rolling-number",
+      "title": "Rolling price digits",
+      "summary": "A live estimate rolls digit by digit in the direction of the price change. Interrupt a roll and the next one picks up where it was.",
+      "category": "data",
+      "group": "native",
+      "stack": "Intl.NumberFormat + requestAnimationFrame",
+      "libs": [],
+      "useFor": [
+        "pricing calculators",
+        "checkout totals",
+        "live counters"
+      ],
+      "tags": [
+        "number",
+        "counter",
+        "price",
+        "currency",
+        "odometer",
+        "digits",
+        "数字",
+        "计数器",
+        "价格",
+        "金额",
+        "滚动"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Maxwell Barvian / NumberFlow",
+        "url": "https://number-flow.barvian.me/",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "posterAt": 1.27,
+        "settle": 650,
+        "sequence": [
+          {
+            "at": 0.5,
+            "click": "button:nth-child(3)"
+          },
+          {
+            "at": 1.6,
+            "click": "button:last-child"
+          },
+          {
+            "at": 2.7,
+            "click": "button:first-child"
+          },
+          {
+            "at": 3.7,
+            "click": "button:nth-child(2)"
+          }
+        ]
+      },
+      "path": "templates/rolling-number/",
+      "promptText": "Make a live estimate with one rolling reel per digit.\n- Calculate in minor units and use Intl.NumberFormat.formatToParts to keep separators and symbols outside the reels.\n- Index from the smallest place. Interrupt each roll from its visible fractional position and follow the direction of the total.\n- Announce one final formatted amount with the quantity. Skip motion when reduced.\nStart from templates/rolling-number/index.html.",
+      "preview": "templates/rolling-number/preview.jpg",
+      "zh": {
+        "title": "滚轮报价",
+        "summary": "按份数实时计算价格，数位随涨跌方向滚动。连续切换时，从上一帧的位置接着走。",
+        "effect": "选择印刷份数，报价即时更新。每个数位独立翻滚，跨过千位时小数点和美分的位置依然稳定。",
+        "use": "报价计算器、结算金额、实时计数器。",
+        "useFor": [
+          "报价计算器",
+          "结算金额",
+          "实时计数器"
+        ],
+        "knobs": [
+          "以美分表示的单价",
+          "各数位从右到左的滚动时长",
+          "示例按美元排版，换币种时也要检查宽度"
+        ],
+        "pits": [
+          "按字符串下标跟踪会让千分位逗号挤错数位。只给数字编号。",
+          "读屏只播报本次选择的最终金额，避免逐帧朗读。"
         ]
       }
     },
@@ -891,6 +1359,88 @@
       }
     },
     {
+      "id": "type-echo",
+      "title": "Kinetic type echoes",
+      "summary": "A word compresses, lifts and settles into a trail of screen-printed outlines. Pick another word to redirect the stack.",
+      "category": "text",
+      "group": "gsap",
+      "stack": "GSAP timeline + SVG text",
+      "libs": [
+        {
+          "name": "gsap",
+          "version": "3.15.1",
+          "url": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js",
+          "license": "GSAP Standard License (free)"
+        }
+      ],
+      "useFor": [
+        "event identities",
+        "type specimens",
+        "campaign headlines"
+      ],
+      "tags": [
+        "typography",
+        "lettering",
+        "echo",
+        "trails",
+        "outline",
+        "stagger",
+        "poster",
+        "svg",
+        "动态字体",
+        "海报",
+        "叠印"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Antoine Wodniack / Codrops",
+        "url": "https://tympanus.net/codrops/2026/11/10/kinetic-typography-gsap/",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "ready": "#layers[data-engine]",
+        "posterAt": 0.16,
+        "settle": 1300,
+        "sequence": [
+          {
+            "at": 0.6,
+            "click": "button:nth-child(2)"
+          },
+          {
+            "at": 2,
+            "click": "button:nth-child(3)"
+          },
+          {
+            "at": 3.5,
+            "click": "button:first-child"
+          }
+        ]
+      },
+      "path": "templates/type-echo/",
+      "promptText": "Build a kinetic type poster with a short selectable headline.\n- Keep one live heading. Hide the decorative SVG copies from assistive technology.\n- Fan the outlines behind the solid face and use one GSAP timeline for staggered lifts.\n- Kill the old timeline on a new selection. Render the final composition directly if motion is reduced or GSAP is unavailable.\nStart from templates/type-echo/index.html.",
+      "preview": "templates/type-echo/preview.jpg",
+      "zh": {
+        "title": "叠印动态字",
+        "summary": "字形压缩后弹起，留下层层套色的轮廓。切换单词会改变叠印方向。",
+        "effect": "十层 SVG 文字错时展开，最后一层实心字落定后，橙红轮廓留在背后。点击同一个词可重播。",
+        "use": "活动主视觉、字体样张、宣传标题。",
+        "useFor": [
+          "活动主视觉",
+          "字体样张",
+          "宣传标题"
+        ],
+        "knobs": [
+          "印刷层数",
+          "各个单词的倾斜角度",
+          "相邻轮廓的出场间隔"
+        ],
+        "pits": [
+          "固定 textLength 会挤压长词。根据实际字体调整画幅和字距。",
+          "换字前停止旧时间线，避免上一次动画继续改写位置。"
+        ]
+      }
+    },
+    {
       "id": "scroll-layout-flip",
       "title": "Scroll layout flip",
       "summary": "Galleries pin to the screen and morph into a new layout as you scroll: a row whose centre frame fills the screen, a grid that folds into a fanned deck, a bento that blows up past the edges.",
@@ -1106,6 +1656,93 @@
       }
     },
     {
+      "id": "spring-dock",
+      "title": "Spring record dock",
+      "summary": "Move across five original record sleeves. Nearby icons grow on springs and selecting a sleeve slides out the vinyl.",
+      "category": "hover",
+      "group": "motion",
+      "stack": "Motion springValue + SVG",
+      "libs": [
+        {
+          "name": "motion",
+          "version": "14.9.0",
+          "url": "https://cdn.jsdelivr.net/npm/motion@14.9.0/+esm",
+          "license": "MIT"
+        }
+      ],
+      "useFor": [
+        "media selectors",
+        "tool launchers",
+        "portfolio navigation"
+      ],
+      "tags": [
+        "spring",
+        "dock",
+        "launcher",
+        "magnification",
+        "record",
+        "navigation",
+        "弹簧",
+        "图标",
+        "放大",
+        "导航",
+        "唱片"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Build UI / Magnified Dock",
+        "url": "https://buildui.com/recipes/magnified-dock",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "ready": "nav[data-engine]",
+        "posterAt": 1.34,
+        "settle": 1000,
+        "sweep": "nav",
+        "sequence": [
+          {
+            "at": 0.8,
+            "click": "button:last-child"
+          },
+          {
+            "at": 1.9,
+            "click": "button:nth-child(4)"
+          },
+          {
+            "at": 3.15,
+            "click": "button:first-child"
+          },
+          {
+            "at": 4.15,
+            "click": "button:nth-child(3)"
+          }
+        ]
+      },
+      "path": "templates/spring-dock/",
+      "promptText": "Create a keyboard-accessible record dock with original artwork.\n- Measure the fixed rail and weight neighboring icons with a cosine falloff. Feed each target into a persistent Motion springValue.\n- Distribute the extra width on both sides. Keep fixed button slots and one pressed selection.\n- Let touch and keyboard select directly. Turn off magnification and record travel for reduced motion.\nStart from templates/spring-dock/index.html.",
+      "preview": "templates/spring-dock/preview.jpg",
+      "zh": {
+        "title": "弹簧唱片栏",
+        "summary": "指针靠近时，唱片封面按距离弹性放大。选中一张，就能看见黑胶从封套滑出。",
+        "effect": "唱片栏按指针距离向两侧让位。点击、触摸或键盘选择封面，查看大图和抽出的唱片。",
+        "use": "媒体选择器、工具栏、作品导航。",
+        "useFor": [
+          "媒体选择器",
+          "工具栏",
+          "作品导航"
+        ],
+        "knobs": [
+          "最大放大幅度",
+          "影响半径，单位为按钮宽度",
+          "弹簧响应速度与回弹幅度"
+        ],
+        "pits": [
+          "用放大后的图标测距会让指针目标漂移，应读取固定容器。",
+          "只靠悬停会遗漏触屏与键盘，保留可点选的按钮。"
+        ]
+      }
+    },
+    {
       "id": "stagger-ripple-grid",
       "title": "Stagger ripple grid",
       "summary": "An 11×11 grid of tiles ripples outward from wherever the pointer touches: each tile lifts, spins and flashes colour with a delay set by its grid distance.",
@@ -1160,6 +1797,95 @@
         "pits": [
           "Anime.js v4 没有默认导出，也没有 `targets` 参数：写法是 `animate(targets, params)`；缓动是 `outElastic`，不是 `easeOutElastic`。",
           "给指针触发的涟漪加节流：121 个方块每次 pointerover 都触发会堵塞主线程。"
+        ]
+      }
+    },
+    {
+      "id": "swatch-fan",
+      "title": "Hinged swatch fan",
+      "summary": "Seven paint chips swing around one pin. Open a palette, select a swatch and read its hex value.",
+      "category": "app",
+      "group": "anime",
+      "stack": "Anime.js v4 + CSS transforms",
+      "libs": [
+        {
+          "name": "animejs",
+          "version": "4.5.0",
+          "url": "https://cdn.jsdelivr.net/npm/animejs@4.5.0/+esm",
+          "license": "MIT"
+        }
+      ],
+      "useFor": [
+        "colour pickers",
+        "material samples",
+        "layered menus"
+      ],
+      "tags": [
+        "palette",
+        "fan",
+        "cards",
+        "stagger",
+        "selector",
+        "配色",
+        "扇形",
+        "色卡",
+        "选择器",
+        "错峰"
+      ],
+      "source": {
+        "mode": "original",
+        "author": "web-animation-skill",
+        "url": "https://github.com/yuzhang-ai/web-animation-skill",
+        "license": "MIT"
+      },
+      "check": {
+        "ready": "#fan[data-engine]",
+        "posterAt": 0.12,
+        "settle": 950,
+        "sequence": [
+          {
+            "at": 0.55,
+            "click": "#fold"
+          },
+          {
+            "at": 1.5,
+            "click": "#next"
+          },
+          {
+            "at": 2.55,
+            "click": ".swatch:nth-child(2) button"
+          },
+          {
+            "at": 3.4,
+            "click": "#next"
+          },
+          {
+            "at": 4.2,
+            "click": "#next"
+          }
+        ]
+      },
+      "path": "templates/swatch-fan/",
+      "promptText": "Build a fan of colour samples around a shared pivot.\n- Give each card a real button at its exposed tip. Display the selected hex value as selectable text.\n- Animate angles and selection offsets with Anime.js v4, staggering from the centre on open. Cancel the outgoing motion before retargeting.\n- Disable covered controls while folded. Keep selection and final poses functional without the library or when motion is reduced.\nStart from templates/swatch-fan/index.html.",
+      "preview": "templates/swatch-fan/preview.jpg",
+      "zh": {
+        "title": "扇形色卡",
+        "summary": "七张色卡绕同一颗铆钉依次展开。切换色板或点选色卡，就能读到对应色值。",
+        "effect": "整套色卡围绕铆钉收拢或展开。点中的色卡向外伸出，合拢后仍可选中和复制色值。",
+        "use": "配色工具、材质样本、层叠菜单。",
+        "useFor": [
+          "配色工具",
+          "材质样本",
+          "层叠菜单"
+        ],
+        "knobs": [
+          "每组包含名称和七个色值",
+          "相邻卡片夹角",
+          "相邻起动的间隔毫秒数"
+        ],
+        "pits": [
+          "先绕公共轴旋转，再沿卡片自身方向移动，避免铆钉跟着绕圈。",
+          "开始合拢时就要让被遮住的按钮退出键盘焦点顺序。"
         ]
       }
     },
@@ -1288,6 +2014,92 @@
       }
     },
     {
+      "id": "exploded-lens",
+      "title": "Exploded camera lens",
+      "summary": "Pull five machined lens modules apart and slide them back together. Drag to inspect the coating, aperture and engraved focus ring.",
+      "category": "3d",
+      "group": "webgl",
+      "stack": "Three.js + GLSL",
+      "libs": [
+        {
+          "name": "three",
+          "version": "0.187.0",
+          "url": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "license": "MIT"
+        }
+      ],
+      "useFor": [
+        "product explainers",
+        "assembly guides",
+        "hardware configurators"
+      ],
+      "tags": [
+        "exploded view",
+        "product",
+        "three.js",
+        "camera",
+        "lens",
+        "webgl",
+        "slider",
+        "assembly",
+        "3d",
+        "三维",
+        "产品展示",
+        "拆解",
+        "爆炸图",
+        "镜头"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Mechanical Pencil",
+        "url": "https://mechanical-pencil.com/",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "ready": "#viewport canvas",
+        "settle": 1750,
+        "posterAt": 0.06,
+        "sequence": [
+          {
+            "at": 0.65,
+            "click": "#toggle"
+          },
+          {
+            "at": 2.25,
+            "click": "#toggle"
+          },
+          {
+            "at": 3.7,
+            "click": "#spread"
+          }
+        ]
+      },
+      "path": "templates/exploded-lens/",
+      "promptText": "Build an explorable camera lens from five procedural Three.js groups.\n- Use a shared optical axis, revolved ring profiles, radial grip details and a coated glass shader. Fit an orthographic camera to the current projection.\n- Scrub with a labelled range input. Let one control reverse the assembly tween and offer drag and keyboard rotation.\n- Render on demand, jump directly for reduced motion, and keep an SVG section visible when WebGL or the library is unavailable.\nStart from templates/exploded-lens/index.html.",
+      "preview": "templates/exploded-lens/preview.jpg",
+      "zh": {
+        "title": "相机镜头拆解",
+        "summary": "拉开五组镜头零件，再把它们合拢。拖动调整视角，查看镀膜、光圈叶片和对焦刻度。",
+        "effect": "程序生成的相机镜头沿光轴展开。调节角度和间距可以逐件观察，三维渲染不可用时展示结构线稿。",
+        "use": "产品讲解、装配演示、硬件配置器。",
+        "useFor": [
+          "产品讲解",
+          "装配演示",
+          "硬件配置器"
+        ],
+        "knobs": [
+          "装配时各部件在光轴上的位置",
+          "相邻部件的最大附加间隔",
+          "观察角度，单位为度"
+        ],
+        "pits": [
+          "只按合拢状态取景会在竖屏裁掉端环。按当前视角下的投影尺寸取景。",
+          "这是讲解用的示意模型。用于实际装配前，需要用工程数据核实几何尺寸和公差。",
+          "静止模型无需持续重绘，在交互、窗口变化和渲染上下文恢复时更新即可。"
+        ]
+      }
+    },
+    {
       "id": "fluid-cursor",
       "title": "Fluid cursor",
       "summary": "The pointer stirs glowing ink through a real-time fluid simulation that swirls, curls and fades over the page. Click for a burst.",
@@ -1344,6 +2156,90 @@
           "每写一次双缓冲后都要交换读写缓冲，否则下一步会读到自己的输出。",
           "尺寸变化时重建帧缓冲会清空墨水；可以接受，但要防抖。",
           "它每帧都在运行。离开屏幕时暂停；rAF 在隐藏的标签页里本来就会暂停。"
+        ]
+      }
+    },
+    {
+      "id": "glass-lens",
+      "title": "Fluted glass lens",
+      "summary": "Move a ribbed, clear or prismatic lens over waves or dunes. Change the print and keep the same lens.",
+      "category": "hover",
+      "group": "webgl",
+      "stack": "WebGL 2 + Canvas 2D",
+      "libs": [],
+      "useFor": [
+        "poster interactions",
+        "material selectors",
+        "editorial hover details"
+      ],
+      "tags": [
+        "glass",
+        "fluted",
+        "ripple",
+        "refraction",
+        "prism",
+        "chromatic aberration",
+        "webgl",
+        "shader",
+        "lens",
+        "tide",
+        "dune",
+        "poster",
+        "海报",
+        "海浪",
+        "沙丘",
+        "液态玻璃",
+        "折射",
+        "材质",
+        "棱镜",
+        "长虹玻璃",
+        "色散"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Paper Shaders, fluted glass",
+        "url": "https://shaders.paper.design/fluted-glass",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "ready": "#lens",
+        "settle": 760,
+        "posterAt": 0.55,
+        "sweep": "#position",
+        "sequence": [
+          {
+            "at": 1.7,
+            "click": "#swap"
+          },
+          {
+            "at": 3.85,
+            "click": "#swap"
+          }
+        ]
+      },
+      "path": "templates/glass-lens/",
+      "promptText": "Build a movable glass lens over an original procedural print. Keep the source canvas visible if WebGL 2 is unavailable.\n- Use a rounded box distance field in aspect-correct coordinates. Bend sampling near the rim, add periodic grooves, and vary RGB sampling slightly for a prism.\n- Reuse the shader when swapping artwork. Upload the source when the art or size changes and render on demand. Keep the selected finish and position.\n- Use a range input for keyboard control and separate buttons for lens finish and artwork.\n- Under reduced motion snap directly to the user position. Show the original print on context loss and rebuild GPU resources on restoration.\nStart from templates/glass-lens/index.html.",
+      "preview": "templates/glass-lens/preview.jpg",
+      "zh": {
+        "title": "长虹玻璃折射镜",
+        "summary": "在海浪和沙丘海报上移动玻璃，试试长虹、透明和棱镜三种折射效果。更换海报时保留镜片位置和材质。",
+        "effect": "用一次 WebGL 绘制表现圆角边缘、玻璃沟槽和色散。用指针、触摸或方向键移动镜片。切换海报只更新纹理，沿用同一段着色器。",
+        "use": "交互海报、材质选择器、编辑式页面的悬停细节。",
+        "useFor": [
+          "交互海报",
+          "材质选择器",
+          "编辑式页面的悬停细节"
+        ],
+        "knobs": [
+          "在这里换成自己的画面。对比两张海报，观察线条和色块在镜下的不同变化。",
+          "镜片宽高相对短边的比例",
+          "长虹玻璃的沟槽疏密",
+          "各模式下的红绿蓝分离强度"
+        ],
+        "pits": [
+          "着色器只采样一张纹理，无法直接折射画布下面任意网页元素。",
+          "跨域图片需要正确的 CORS 响应头才能上传为纹理。",
+          "上下文恢复后需要重建纹理和程序，也要检查禁用 WebGL 的情况。"
         ]
       }
     },
@@ -1456,6 +2352,144 @@
           "每个粒子 `stroke()` 一次就是约 2600 次绘制调用；按颜色合并成一个 Path2D。",
           "设置画布宽高会清空画布；尺寸变化时要重绘背景。",
           "透明度低于约 0.06 的淡出在 8 位色深下永远擦不干净，会留下灰色残影。"
+        ]
+      }
+    },
+    {
+      "id": "ascii-knot",
+      "title": "ASCII knot",
+      "summary": "Rotate a trefoil or cinquefoil made of characters. The frontmost strand wins each cell, with glyph density driven by light.",
+      "category": "3d",
+      "group": "canvas",
+      "stack": "Canvas 2D + depth buffer",
+      "libs": [],
+      "useFor": [
+        "terminal-style heroes",
+        "creative coding studies",
+        "type-led 3D graphics"
+      ],
+      "tags": [
+        "ascii",
+        "knot",
+        "terminal",
+        "monospace",
+        "z-buffer",
+        "rotation",
+        "character",
+        "字符画",
+        "等宽",
+        "三维",
+        "终端",
+        "绳结"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "Andreas Gysin",
+        "url": "https://x.com/andreasgysin/status/2124343681201152078",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "settle": 500
+      },
+      "path": "templates/ascii-knot/",
+      "promptText": "Render a rotating torus knot in a canvas with monospaced ASCII glyphs.\n- Sweep a tube along a sampled 3D curve. Store the nearest depth and shade per grid cell before drawing each character once.\n- Map directional and rim light to a sparse-to-dense glyph ramp. Rebuild the grid on resize, cap pixel ratio and integrate rotation by elapsed time.\n- Offer two knot choices, pointer steering and pause. Stop outside the viewport and start with a still under reduced motion.\nStart from templates/ascii-knot/index.html.",
+      "preview": "templates/ascii-knot/preview.jpg",
+      "zh": {
+        "title": "三维字符绳结",
+        "summary": "用字符密度表现光照，用深度判断前后遮挡。可切换三叶结与五叶结。",
+        "effect": "沿三维曲线扫出一根管子，每个字符格只保留最靠近视点的表面，用光照选择字符和颜色。移动指针可改变朝向，也可以换一种绳结或暂停。",
+        "use": "终端风首屏、创意编程练习、字符构成的三维图形。",
+        "useFor": [
+          "终端风首屏",
+          "创意编程练习",
+          "字符构成的三维图形"
+        ],
+        "knobs": [
+          "从疏到密的字符序列",
+          "沿曲线的采样数",
+          "字符格间距，单位为 CSS 像素",
+          "绳结瓣数"
+        ],
+        "pits": [
+          "按路径顺序绘制会挡住前面的绳股。每帧重置深度缓冲区。",
+          "等宽字符通常高于自身宽度，仍应按正方形网格采样。",
+          "手动暂停和离屏暂停分别处理，切回标签页时要尊重手动暂停。"
+        ]
+      }
+    },
+    {
+      "id": "dither-chart",
+      "title": "Dithered elevation chart",
+      "summary": "Switch routes to morph a two-tone mountain profile. Scrub a fixed distance axis to read elevation.",
+      "category": "data",
+      "group": "canvas",
+      "stack": "Canvas 2D + range input",
+      "libs": [],
+      "useFor": [
+        "route profiles",
+        "scrubbable time series",
+        "retro dashboards"
+      ],
+      "tags": [
+        "dither",
+        "dithering",
+        "bayer",
+        "area",
+        "graph",
+        "scrubber",
+        "pixel",
+        "halftone",
+        "data",
+        "chart",
+        "图表",
+        "数据",
+        "像素",
+        "半调",
+        "网点"
+      ],
+      "source": {
+        "mode": "inspired",
+        "author": "dither-kit by @grimcodes",
+        "url": "https://www.tripwire.sh/dither-kit",
+        "license": "Concept only, independent code and artwork"
+      },
+      "check": {
+        "settle": 650,
+        "sequence": [
+          {
+            "at": 1.1,
+            "click": "button:nth-child(2)"
+          },
+          {
+            "at": 3.1,
+            "click": "button:first-child"
+          }
+        ],
+        "sweep": ".plot"
+      },
+      "path": "templates/dither-chart/",
+      "promptText": "Build a two-tone dithered elevation profile in Canvas 2D. Use representative sample data with an explicit label.\n- Resample two routes at the same distances. Interpolate the current samples to the next route over 540ms, including mid-transition changes.\n- Compare each pixel against a fixed 4 by 4 Bayer threshold. Cache the field and draw the read head separately.\n- Overlay a range input for touch and keyboard. Keep the metre readout and aria-valuetext in sync with the visible sample. Settle immediately for reduced motion.\nStart from templates/dither-chart/index.html.",
+      "preview": "templates/dither-chart/preview.jpg",
+      "zh": {
+        "title": "网点海拔图",
+        "summary": "切换路线时，双色网点山脊平滑变形。沿距离轴移动即可读出海拔。",
+        "effect": "两条模拟路线共用距离轴和海拔比例尺。固定的 Bayer 阈值矩阵把连续明暗转成印刷网点，拖动或用方向键移动读数线即可查看采样值。",
+        "use": "路线剖面、可拖动的时间序列、复古风数据面板。",
+        "useFor": [
+          "路线剖面",
+          "可拖动的时间序列",
+          "复古风数据面板"
+        ],
+        "knobs": [
+          "等间距采样的海拔数据，单位为米",
+          "网点排列和反差",
+          "网点的逻辑像素尺寸",
+          "两种主题的山脊墨色"
+        ],
+        "pits": [
+          "随机阈值会让静止处闪烁，将阈值矩阵固定在图表坐标上。",
+          "先对齐采样距离和取值范围，再插值。坐标轴缩放会改变读数含义。",
+          "读数写入 HTML，画布本身不会向辅助技术提供每个采样点。"
         ]
       }
     },

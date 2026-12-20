@@ -1,0 +1,56 @@
+{
+  "id": "depth-gallery",
+  "title": "Depth scroll gallery",
+  "summary": "Scroll along a corridor of original prints. A CSS timeline drives perspective and fades, with a flat reading order as the baseline.",
+  "category": "scroll",
+  "group": "native",
+  "stack": "CSS scroll timelines + SVG",
+  "libs": [],
+  "useFor": [
+    "portfolio walkthroughs",
+    "exhibition microsites",
+    "editorial sequences"
+  ],
+  "tags": [
+    "3d",
+    "scroll",
+    "perspective",
+    "sticky",
+    "timeline",
+    "posters",
+    "gallery",
+    "滚动",
+    "画廊",
+    "景深",
+    "海报",
+    "纵深"
+  ],
+  "source": {
+    "mode": "inspired",
+    "author": "Codrops / Depth Scroll Effects",
+    "url": "https://tympanus.net/Demos/DepthScrollEffects/index.html",
+    "license": "Concept only, independent code and artwork"
+  },
+  "check": {
+    "posterAt": 0.08,
+    "settle": 650,
+    "sequence": [
+      {
+        "at": 0.5,
+        "click": "#next"
+      },
+      {
+        "at": 1.5,
+        "click": "#next"
+      },
+      {
+        "at": 2.45,
+        "click": "#next"
+      },
+      {
+        "at": 3.45,
+        "click": "#next"
+      }
+    ]
+  }
+}
